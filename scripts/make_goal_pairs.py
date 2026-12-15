@@ -6,7 +6,7 @@ from pathlib import Path
 from soko.env import SokobanEnv, solve_rows
 from soko.rules import parse, write_levels
 from soko.search import live_cells
-from zero.main import STAGES, pools
+from blind.main import STAGES, pools
 
 DEST = Path(__file__).resolve().parents[1] / "data/goal-pairs"
 

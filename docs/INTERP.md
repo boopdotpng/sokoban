@@ -7,7 +7,7 @@ For the SokoLoop transformer and its comparison with this model, see `INTERP_LOO
 
 ## 1. How games fail
 
-`scripts/failure_anatomy.py` uses the optimal solver to find each failed game's point of no return (PNR): the first state it proves unsolvable.
+`interp/failure_anatomy.py` uses the optimal solver to find each failed game's point of no return (PNR): the first state it proves unsolvable.
 
 | Ticks | Won | Irreversible mistake | Still solvable at the end (loops) |
 |---|---:|---:|---:|
@@ -29,13 +29,13 @@ For the SokoLoop transformer and its comparison with this model, see `INTERP_LOO
 
 ## 2. SAE
 
-- **Data** (`scripts/sae_collect.py`): one 192-dim vector per (move, floor cell) — h and c of all 3 layers. Labels:
+- **Data** (`interp/sae_collect.py`): one 192-dim vector per (move, floor cell) — h and c of all 3 layers. Labels:
   - cell contents;
   - the direction the agent next enters the cell;
   - the direction a box is next pushed off it;
   - whether the move is past the PNR.
 - **Sets:** training 5.8M vectors (hard/001 plus medium/valid/000, 2000 games); evaluation 3.2M (hard/002).
-- **Model** (`scripts/sae_train.py`): Matryoshka TopK SAE (prefixes 32/128/512/full) with AuxK, 8 epochs.
+- **Model** (`interp/sae_train.py`): Matryoshka TopK SAE (prefixes 32/128/512/full) with AuxK, 8 epochs.
 - **Splice test:** every move, the floor-cell state is replaced by the SAE reconstruction and the game continues.
 
 | SAE | FVU | FVU, L2 c | Splice win rate (baseline 56.3%, mean 0%) |
@@ -46,7 +46,7 @@ For the SokoLoop transformer and its comparison with this model, see `INTERP_LOO
 
 The number of active features k matters; doubling the dictionary at k=16 does not help.
 
-**Concepts** (`scripts/sae_analyze.py`). The best single feature for "a box will be pushed in direction D from this cell, and there is no box here now" reaches AUC 0.69–0.93. That is about the same as the best raw channel (0.88–0.92). No clear gain over channels yet.
+**Concepts** (`interp/sae_analyze.py`). The best single feature for "a box will be pushed in direction D from this cell, and there is no box here now" reaches AUC 0.69–0.93. That is about the same as the best raw channel (0.88–0.92). No clear gain over channels yet.
 
 **The "lost" feature: feature 6 (k16), reproduced as feature 25 (k32, cosine 0.64).**
 - Its decoder sits mostly in L2: c 55%, h 26%. It fires on floor cells across the whole board.
@@ -54,7 +54,7 @@ The number of active features k matters; doubling the dictionary at k=16 does no
 - Spearman correlation with value: −0.86. Within failed games it separates post-PNR states with AUC 0.85, the same as value.
 - It has the largest jump across the fatal push of any feature (effect size 0.63).
 
-**Steering** (`scripts/sae_steer.py`). Edits keep the SAE error and are applied every move. Columns are won / deadlock / timeout / revisited states:
+**Steering** (`interp/sae_steer.py`). Edits keep the SAE error and are applied every move. Columns are won / deadlock / timeout / revisited states:
 
 | Edit | Won | Deadlock | Timeout | Revisits |
 |---|---:|---:|---:|---:|
@@ -73,13 +73,13 @@ The number of active features k matters; doubling the dictionary at k=16 does no
 
 ```sh
 py=../.venv/bin/python; ck=weights/drc/medium/model.pt; h=data/boxoban-levels/hard
-$py scripts/failure_anatomy.py $ck --levels $h/002.txt --n 1000 --json results/interp/anatomy-8-4.json
-$py scripts/failure_anatomy.py $ck --levels $h/002.txt --n 1000 --init-ticks 32 --ticks 2 --json results/interp/anatomy-32-2.json
-$py scripts/sae_collect.py $ck --levels $h/001.txt data/boxoban-levels/medium/valid/000.txt --n 1000 1000 --out runs/interp/sae/train.npz
-$py scripts/sae_collect.py $ck --levels $h/002.txt --n 1000 --out runs/interp/sae/eval.npz
-$py scripts/sae_train.py --train runs/interp/sae/train.npz --eval runs/interp/sae/eval.npz --m 2048 --k 16 --epochs 8 --out runs/interp/sae/m2048-k16.pt
-$py scripts/sae_analyze.py runs/interp/sae/m2048-k16.pt runs/interp/sae/eval.npz
-$py scripts/sae_steer.py runs/interp/sae/m2048-k16.pt --feature 6 --json runs/interp/sae/m2048-k16/steer-f6.json
+$py interp/failure_anatomy.py $ck --levels $h/002.txt --n 1000 --json results/interp/anatomy-8-4.json
+$py interp/failure_anatomy.py $ck --levels $h/002.txt --n 1000 --init-ticks 32 --ticks 2 --json results/interp/anatomy-32-2.json
+$py interp/sae_collect.py $ck --levels $h/001.txt data/boxoban-levels/medium/valid/000.txt --n 1000 1000 --out runs/interp/sae/train.npz
+$py interp/sae_collect.py $ck --levels $h/002.txt --n 1000 --out runs/interp/sae/eval.npz
+$py interp/sae_train.py --train runs/interp/sae/train.npz --eval runs/interp/sae/eval.npz --m 2048 --k 16 --epochs 8 --out runs/interp/sae/m2048-k16.pt
+$py interp/sae_analyze.py runs/interp/sae/m2048-k16.pt runs/interp/sae/eval.npz
+$py interp/sae_steer.py runs/interp/sae/m2048-k16.pt --feature 6 --json runs/interp/sae/m2048-k16/steer-f6.json
 ```
 
 Timing on an M4 Pro:

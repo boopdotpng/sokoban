@@ -1,7 +1,7 @@
 """Sokoban rules: the reference implementation. Stdlib only.
 
 The ground truth the C++ sim (sim/) and the viewer (viewer/js/engine.js) are
-checked against; see docs/SPEC.md and tests/. Speed doesn't matter here.
+checked against; see docs/SPEC.md. Speed doesn't matter here.
 
 Cells are indexed i = r * w + c. A Level holds the static part (walls, goals)
 plus the starting boxes and player; the moving state is (boxes, player).

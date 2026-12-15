@@ -6,7 +6,7 @@ and Boxoban installed under `data/boxoban-levels`. Use a fresh run name.
 ```bash
 cd ~/sokoban
 make
-python -m zero.train_drc --run drc-unfiltered --device cuda --bf16 --dataset boxoban \
+python -m drc.train --run drc-unfiltered --device cuda --bf16 --dataset boxoban \
   --envs 256 --unroll 20 --epochs 2 --minibatches 4 --iters 20000 --eval-every 100
 ```
 
@@ -15,12 +15,12 @@ episodes at http://127.0.0.1:8000.
 
 ```bash
 # Resume at the latest evaluation. --iters is the total update target.
-python -m zero.train_drc --run drc-unfiltered --device cuda --resume --iters 20000
+python -m drc.train --run drc-unfiltered --device cuda --resume --iters 20000
 
 # Read-only evaluation at training depth, then a sweep with equal ticks on every move.
-python -m zero.train_drc --run drc-unfiltered --device cuda --eval-only best
-python -m zero.train_drc --run drc-unfiltered --device cuda --eval-only best --eval-ticks 3,8,16,32
-python -m zero.train_drc --run drc-unfiltered --device cuda --eval-only model --init-ticks 16 --ticks 3
+python -m drc.train --run drc-unfiltered --device cuda --eval-only best
+python -m drc.train --run drc-unfiltered --device cuda --eval-only best --eval-ticks 3,8,16,32
+python -m drc.train --run drc-unfiltered --device cuda --eval-only model --init-ticks 16 --ticks 3
 ```
 
 * **Network.** 352,837 parameters. A 3×3 convolution and SiLU encode the four
@@ -58,7 +58,6 @@ python -m zero.train_drc --run drc-unfiltered --device cuda --eval-only model --
   Resume restores saved settings and trims metrics after the checkpoint.
   Keep training files and their order unchanged.
 
-Run `python -m tests.check_drc` for CPU checks including resume and the viewer log.
 
 ## Compression and self-distillation
 
@@ -81,8 +80,8 @@ train_pair() {
   local name="$1"
   shift
   local opts=(--device cuda --bf16 --dataset medium --envs 256 --iters 20000)
-  python -m zero.train_drc --run "$name" "${opts[@]}" "$@"
-  python -m zero.train_drc --run "$name-kd" "${opts[@]}" "$@" \
+  python -m drc.train --run "$name" "${opts[@]}" "$@"
+  python -m drc.train --run "$name-kd" "${opts[@]}" "$@" \
     --teacher weights/drc/medium/model.pt
 }
 train_pair tied --tied
@@ -100,11 +99,11 @@ change this. Training uses no solver targets.
 
 ```bash
 ck=weights/drc/medium/model.pt
-python scripts/eval_drc.py "$ck" --device cuda --ticks 2,4,8,12,16,32 \
+python drc/eval.py "$ck" --device cuda --ticks 2,4,8,12,16,32 \
   --splits valid,hard --n 256 --hard-max-steps 200 --json sweep.json
-python scripts/eval_drc.py "$ck" --device cuda --pairs 8:4,16:8,32:16 \
+python drc/eval.py "$ck" --device cuda --pairs 8:4,16:8,32:16 \
   --large-boards --large-sizes 12,14 --large-n 64 --large-boxes 3
-python scripts/eval_drc.py "$ck" --device cuda --init-ticks 16 --ticks 4 \
+python drc/eval.py "$ck" --device cuda --init-ticks 16 --ticks 4 \
   --export-waves runs/med-waves/episodes.jsonl --wave-levels 4 --wave-split hard --trace
 make serve
 ```

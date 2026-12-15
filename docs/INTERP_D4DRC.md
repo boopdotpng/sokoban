@@ -2,7 +2,7 @@
 
 2026-12-14. Model: `weights/d4drc/two-stage/model.pt` (`groups=6`, `width=48`, `layers=3`, `97,741` params, iter `9,000`), compared directly against `weights/drc/medium/model.pt` (`352,837` params, `INTERP.md`) and `weights/loop/medium-8tick/model.pt` (`77,097` params, `INTERP_LOOP.md`).
 Evaluation: `data/boxoban-levels/hard/002.txt` (`n=1000` unless noted), greedy, 200-step cap.
-Scripts: `scripts/d4drc_interp/`. Raw JSON results: `results/interp/d4drc/`.
+Scripts: `interp/d4drc/`. Raw JSON results: `results/interp/d4drc/`.
 
 ---
 

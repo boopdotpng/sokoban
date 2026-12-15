@@ -1,6 +1,6 @@
 """Exact D4 dihedral group algebra and regular-representation equivariant layers.
 
-Conventions match `zero/drc.py` exactly:
+Conventions match `drc/model.py` exactly:
   - sym in 0..7: rot90(k = sym % 4) CCW, then horizontal flip if sym >= 4.
   - Actions: 0=up (-y), 1=down (+y), 2=left (-x), 3=right (+x).
 

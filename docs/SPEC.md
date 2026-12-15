@@ -1,8 +1,8 @@
 # Sokoban spec
 
 The contract shared by the Python reference (`soko/rules.py`), the browser
-viewer (`viewer/js/engine.js`) and the C++ simulator. If the C++ sim
-passes `tests/vectors.jsonl`, the viewer can replay what it produces.
+viewer (`viewer/js/engine.js`) and the C++ simulator. All three must agree
+so the viewer can replay what the sim produces.
 
 ## Level text
 
@@ -93,21 +93,3 @@ diverging map.
 Overlays are big. Log a few groups every N steps, not every rollout, and
 round to 3 decimals.
 
-## Test vectors
-
-`python -m scripts.make_vectors` writes `tests/vectors.jsonl`, one case per line:
-
-```jsonc
-{
-  "level": [...],        // level rows
-  "actions": [...],      // applied in order, even past a solve
-  "players": [...],      // player cell index after each action
-  "pushed": [...],       // 1 if that action pushed a box
-  "solved_at": 14,       // actions taken when first solved, or null
-  "final": [...]         // level rows after all actions
-}
-```
-
-Every 4th case follows a real solution, so solves are covered.
-`node tests/check_js_engine.mjs` checks the viewer's engine against these. Do
-the same for the C++ sim.

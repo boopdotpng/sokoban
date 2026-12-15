@@ -5,7 +5,7 @@ import numpy as np
 import torch
 
 from loop.megakernel import Megakernel, extension
-from zero.drc import CELLS, INVERSE
+from drc.model import CELLS, INVERSE
 
 
 class GPUBoards:

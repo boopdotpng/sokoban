@@ -5,7 +5,7 @@ import random
 from soko.env import SokobanEnv
 from soko.rules import parse, step, write_levels
 from soko.search import live_cells
-from zero.main import pools
+from blind.main import pools
 from scripts.make_goal_pairs import DEST
 
 

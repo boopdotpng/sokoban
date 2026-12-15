@@ -10,7 +10,7 @@ Each model runs at its training ticks.
 
 **Sources.**
 - Raw logs: `results/interp/loop64/`.
-- Scripts: `scripts/loop_interp/`. Run them from the repo root.
+- Scripts: `interp/loop/`. Run them from the repo root.
 - `ablations.log` ends in a traceback: the probe section crashed because of a `no_grad` bug. `phase4b_probes.py` is the fixed rerun and produced `plan-probes.log`.
 - `internals.log` was written by an earlier version of `phase4_mech_interp.py`. Its trailing ablations use n=128; use the n=256 ones in `ablations.log`.
 

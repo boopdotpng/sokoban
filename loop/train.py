@@ -1,7 +1,7 @@
 """Recurrent PPO trainer for SokoLoop (megakernel-friendly Looped Spatial Transformer).
 
 Uses the exact same Boxoban data splits, D4 augmentation, reward, and held-out Hard evaluation
-protocol as zero/train_drc.py so every learning curve is 100% apples-to-apples with DRC.
+protocol as drc/train.py so every learning curve is 100% apples-to-apples with DRC.
 
 Two-stage curriculum (unfiltered -> medium; Hard is strictly held-out eval):
     python -m loop.train --run loop-unfiltered --dataset two-stage --device cuda --bf16 --cuda-bptt \
@@ -25,8 +25,8 @@ from torch.nn import functional as F
 
 from loop.model import SokoLoop, architecture, checkpoint_weights
 from soko.env import ROOT, SokobanEnv
-from zero.drc import CELLS, INVERSE, augment
-from zero.paired import paired_rooms
+from drc.model import CELLS, INVERSE, augment
+from blind.paired import paired_rooms
 
 DATA = Path(ROOT) / "data"
 BOXOBAN = DATA / "boxoban-levels"

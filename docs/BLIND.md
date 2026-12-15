@@ -11,17 +11,10 @@ optimal solver, and a browser viewer to play levels and watch agents.
 
 ```
 make                    # build the C++ sim and solver
-make test               # every check (sim vs reference, viewer engine, solver optimality, deadlocks)
 make serve              # viewer at http://127.0.0.1:8000
 ```
 
-Data (gitignored):
-```
-git clone --depth 1 https://github.com/deepmind/boxoban-levels data/boxoban-levels
-python -m scripts.make_pretrain           # independent random physics rooms
-python -m scripts.make_curriculum         # data/generated/boxes{1,2,3}.txt: easy 1-3 box levels
-python -m scripts.import_boxoban          # Boxoban sets into levels/ for the viewer
-```
+Data (gitignored): `make data` (see `scripts/get_data.sh`).
 
 ## Data separation
 
@@ -31,8 +24,6 @@ They use 33–52 connected floor tiles and random placements of 1–4 boxes, goa
 and a player. They need not be solvable for learning move outcomes.
 The RL generator uses 32 floor tiles. No sequence of moves can change walls.
 
-Run `python -m tests.check_splits` to verify the separation against all three RL
-files and check exact matches against any Boxoban files installed locally.
 The physics dataset SHA-256 is recorded in metrics and checkpoints. The trainers
 reject initial weights with a missing or different dataset ID. Older grid-1,
 grid-300 and grpo-1 runs used overlapping data and remain historical baselines.
@@ -51,17 +42,17 @@ order. A box on a goal is 6, or [0, 1, 1, 0]. For a batch of B boards the
 Only the hidden grid persists. The policy and rules heads read the same
 64 features after two 3×3 convolutions and spatial max pooling.
 
-- `zero/model.py` encodes the board into a 10×10 grid of 64 features. Each move
+- `blind/model.py` encodes the board into a 10×10 grid of 64 features. Each move
   mixes nearby features and learns how much of each old value to keep.
-- `zero/data.py` generates random play and labels using `soko/env.py`.
-- `zero/pretrain.py` starts with four moves and doubles the horizon when validation
+- `blind/data.py` generates random play and labels using `soko/env.py`.
+- `blind/pretrain.py` starts with four moves and doubles the horizon when validation
   accuracy through the current horizon exceeds 97%. Default maximum is 16.
-- `zero/memory.py` tests two histories on the same board. Push and return, or walk
+- `blind/memory.py` tests two histories on the same board. Push and return, or walk
   away and return. After identical movements, the model must predict a walk in
   the first case and the original push type in the second. A pair scores one
   only if both answers are right. This tests one kind of memory. It cannot
   establish that the model tracks every cell.
-- `zero/baselines/` preserves the original context and canvas experiments.
+- `blind/baselines/` preserves the original context and canvas experiments.
   Their sticky random moves and memory metric differ from this evaluation.
 
 ## Run
@@ -69,9 +60,8 @@ Only the hidden grid persists. The policy and rules heads read the same
 With NumPy, PyTorch, the built simulator and the datasets above:
 
 ```
-python -m tests.check_grid
-python -m zero.pretrain --run physics-1
-python -m scripts.check_memory runs/physics-1/model.pt  # longer test on valid/001
+python -m blind.pretrain --run physics-1
+python -m blind.eval_memory runs/physics-1/model.pt  # longer test on valid/001
 ```
 
 Use a fresh run name each time. Metrics and the latest evaluated weights go in
@@ -87,15 +77,14 @@ accuracy at each move and the fraction of trajectories with every direction
 correct at every step so far.
 
 ```
-python -u -m zero.pretrain --run physics-300 --init runs/physics-1/model.pt --steps 300 --start-steps 64 --batch 64 --iters 800 --eval-every 100 --lr 0.0001
-python -m scripts.check_memory weights/blind/rules-300/model.pt
+python -u -m blind.pretrain --run physics-300 --init runs/physics-1/model.pt --steps 300 --start-steps 64 --batch 64 --iters 800 --eval-every 100 --lr 0.0001
+python -m blind.eval_memory weights/blind/rules-300/model.pt
 ```
 
 ## One-box RL and monitoring
 
 ```
-python -m tests.check_rl
-python -m zero.rl --run grpo-clean          # on the machine with physics-300 and generated levels
+python -m blind.rl --run grpo-clean          # on the machine with physics-300 and generated levels
 ```
 
 
@@ -124,9 +113,9 @@ reference-policy KL penalty. Each iteration logs one rollout batch.
 ### Deadlock experiment
 
 ```
-python -m zero.rl --run grpo-dead --deadlock-penalty 2
-python -m zero.rl --run grpo-light --deadlock-penalty 0.25
-python -m scripts.compare_rl runs/{grpo-clean,grpo-dead,grpo-light}/model.pt
+python -m blind.rl --run grpo-dead --deadlock-penalty 2
+python -m blind.rl --run grpo-light --deadlock-penalty 0.25
+python -m blind.compare_rl runs/{grpo-clean,grpo-dead,grpo-light}/model.pt
 ```
 
 The optional penalty is subtracted from the advantage on the final push
@@ -160,8 +149,7 @@ Watch: Space to play or pause, ← → to step, 1–9 to open a rollout, Esc to 
 ## Main rollout
 
 ```
-python -m tests.check_curriculum
-python -m zero.main --run main-1 --iters 3000 --init weights/blind/grpo/model.pt
+python -m blind.main --run main-1 --iters 3000 --init weights/blind/grpo/model.pt
 ```
 
 Starts with the clean one-box policy and a fresh optimizer. The deadlock
@@ -190,7 +178,7 @@ The solver only supplies difficulty buckets for generated rooms. No solution
 actions go to the agent. Boxoban uses training files 000–009 and validation
 file 000. Each check saves model.pt and retains the best pass rate checkpoint
 for each stage as best-N.pt. At a completed evaluation, restart a stopped run with
-`python -m zero.main --run main-1 --resume --bf16`. The last metrics row must
+`python -m blind.main --run main-1 --resume --bf16`. The last metrics row must
 match model.pt. New checkpoints include AdamW, random generator states and
 room queues. Older checkpoints restart with fresh optimizer and sampling state.
 
@@ -220,23 +208,23 @@ This gives a small preference for short wins even when every attempt succeeds.
 No optimal move counts are supplied to the model.
 
 ```
-python -m zero.main --init runs/main-1/model.pt --run trial-control --iters 150 --bf16
-python -m zero.main --init runs/main-1/model.pt --run trial-speed --iters 150 --bf16 --efficiency 0.2
-python -m zero.main --init runs/main-1/model.pt --run trial-think --iters 150 --bf16 --efficiency 0.2 --think 2
-python -m scripts.check_thinking runs/{trial-control,trial-speed,trial-think}/model.pt
+python -m blind.main --init runs/main-1/model.pt --run trial-control --iters 150 --bf16
+python -m blind.main --init runs/main-1/model.pt --run trial-speed --iters 150 --bf16 --efficiency 0.2
+python -m blind.main --init runs/main-1/model.pt --run trial-think --iters 150 --bf16 --efficiency 0.2 --think 2
+python -m blind.eval_thinking runs/{trial-control,trial-speed,trial-think}/model.pt
 ```
 
 Starting a new run from a curriculum checkpoint starts at its stage with new
-optimizer and counters. Use `zero.rl.load_agent` to restore the saved loop count.
+optimizer and counters. Use `blind.rl.load_agent` to restore the saved loop count.
 
 ### Tile probes and global attention
 
 ```
-python -m scripts.probe_tiles runs/main-1/model.pt runs/trial-think/model.pt
-python -m zero.pretrain --attention --run global-1
-python -m zero.pretrain --attention --run global-300 --init runs/global-1/model.pt --steps 300 --start-steps 64 --batch 64 --iters 800 --eval-every 100 --lr 0.0001
-python -m zero.rl --run global-rl --init runs/global-300/model.pt
-python -m scripts.probe_tiles weights/blind/grpo/model.pt runs/global-rl/model.pt
+python -m blind.probe_tiles runs/main-1/model.pt runs/trial-think/model.pt
+python -m blind.pretrain --attention --run global-1
+python -m blind.pretrain --attention --run global-300 --init runs/global-1/model.pt --steps 300 --start-steps 64 --batch 64 --iters 800 --eval-every 100 --lr 0.0001
+python -m blind.rl --run global-rl --init runs/global-300/model.pt
+python -m blind.probe_tiles weights/blind/grpo/model.pt runs/global-rl/model.pt
 ```
 
 At each probe time, fit a separate ridge regression on the first 600 physics
@@ -264,10 +252,7 @@ readout. Earlier checkpoints without architecture metadata use the local model.
 ### Paired-goal experiment
 
 ```
-python -m scripts.make_goal_pairs
-python -m scripts.extra_pairs
-python -m tests.check_pairs
-python -m zero.main --run goals-1 --init runs/global-rl/model.pt --paired --iters 20000 --eval-every 200 --bf16
+python -m blind.main --run goals-1 --init runs/global-rl/model.pt --paired --iters 20000 --eval-every 200 --bf16
 ```
 
 Run both generators in order. The second replaces stage 2 with a larger
@@ -291,3 +276,28 @@ promotion. Extra diagnostics only observe progress.
 - Distant first moves counts corridor pairs with both optimal first choices.
 - Memory 96 reports exact recovery of each object set after 96 random moves.
   The linear probes use known counts and separate fit/test room IDs.
+# Blind Sokoban PPO
+
+Run from the repository root with the simulator built and the physics, curriculum and goal-pair datasets installed. Use new run names for a new experiment.
+
+```bash
+python -m blind.pretrain --run physics-ppo --attention --seed 41
+python -m blind.pretrain --run physics-ppo-300 --attention --seed 42 \
+  --init runs/physics-ppo/model.pt --batch 64 --steps 300 --start-steps 64 \
+  --iters 800 --eval-every 100 --lr 0.0001
+python -m blind.main --ppo --paired --run ponder-1 \
+  --init runs/physics-ppo-300/model.pt --iters 20000 --eval-every 200 \
+  --depth 8 --budget 4
+```
+
+Resume with the same training command plus `--resume` when the metrics end at the checkpoint evaluation. For a comparison, use a new run with `--fixed --depth 4`. The old GRPO options `--think` and `--cuda-graphs` do not control this planner. PPO uses CUDA graphs automatically on the 5090.
+
+## What is learned
+
+* Random moves on separate physics layouts train the world model to predict immediate outcomes. Only the initial 10×10 board enters the encoder. The world memory advances once per game action, even for a blocked move. The rules head is unused during PPO.
+* A separate 10×10×64 plan starts at zero. Each shared pass mixes the pretrained spatial features and plan with a gated 3×3 convolution and global attention. Six learned spatial attention maps read out four moves, a stopping logit and a value logit. The selected plan persists across moves. Training truncates gradients every eight moves while retaining both memories.
+* Stopping at pass k has probability of continuing through the first k−1 passes times the conditional probability of stopping at k. The last pass forces a stop. Multiplying by the move distribution at k gives a joint distribution over 32 choices. PPO stores and replays the exact pair. Greedy evaluation chooses the most probable pair. GPU batches calculate all eight candidate states, so early stopping changes decisions and memory but saves no GPU work yet.
+* The critic reads the first pass before sampling. GAE uses gamma 1, lambda 0.95 and terminal win 1 or failure 0, including timeouts. The critic fits lambda returns. PPO uses two epochs, ratio clipping at 0.2, value loss weight 0.5 and joint entropy weight 0.01. There are no solver labels, push rewards, deadlock penalties or rules loss in RL.
+* The actor pays zero compute cost during one-box training. After promotion a coefficient ramps over 2,000 updates, scaled from zero at four average passes to its maximum at six. The moving average uses 5% new data. At full strength the actor subtracts 0.001 per extra pass from the current advantage before normalization. This regularizer never enters critic targets or solve rates.
+* Paired goal variants enter at stage two. Groups of eight attempts still support curriculum metrics. PPO trains on every valid transition, including all-loss groups. Promotion requires at least five wins in eight attempts on 60% of the 128 holdout rooms for three consecutive evaluations.
+

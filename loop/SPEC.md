@@ -2,7 +2,6 @@
 
 PyTorch reference: `loop/model.py` (`SokoLoop`, `LoopBlock`)
 Trainer: `loop/train.py` (exact Boxoban unfiltered -> medium protocol; Hard is strictly held-out eval)
-Verification: `python -m loop.check_loop`
 
 ## Default ("small", D=64) Architecture
 
@@ -79,18 +78,6 @@ python -m loop.train --run loop-unfiltered --dataset two-stage --device cuda --b
 - **Fallbacks.** Use `--no-gpu-boards` for CPU simulation, `--no-cuda-bptt --compile` for compiled PyTorch replay with specialized attention, or `--no-megakernel` for the PyTorch model throughout. The fallback packs extra initial ticks across resets. It preserves the same dependency on the initial registers.
 - **Timing.** The monitor reports total training moves per second, collection throughput, and update milliseconds. The rolling rate uses total moves divided by total iteration time. Initial compilation and graph capture affect early readings. Evaluation and checkpoint I/O are excluded from iteration rates.
 
-## Verification
-
-```bash
-python -m loop.check_loop
-python -m loop.check_replay
-# On CUDA
-python -m loop.check_megakernel
-python -m loop.check_gpu_boards
-python -m loop.check_backward
-```
-
-The forward check compares policy, value and carried state to FP32 on mixed resets. The GPU board test replays actions in the CPU simulator, including timeouts and checkpoint restoration. The backward checks compare policy losses and every parameter gradient with FP32 autograd. BF16 rounding and changes in which spatial token wins the max reduction can affect individual gradients.
 
 ## Interpreting peak throughput
 

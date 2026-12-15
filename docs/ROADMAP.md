@@ -33,7 +33,7 @@ the Path B and compression delegate threads), the Claude transcripts, DRC.md, WE
 | 6 | Long thinking | 32:16 ticks | Deadlocks 23% → 7%, optimal 8% → 18%, but solve rate 43% because of timeouts | Done |
 | 7 | PLR-1/2 | Prioritized replay of failed levels, revisit penalty | 47–49% on hard; stopped | Killed; checkpoints lost |
 | 8 | D4 portfolio | Ways to combine the 8 orientations | Logit averaging 57%, sampling pass@8 63%, tick-config union 64.5%, **D4-8x union 86.7%**. Picking the orientation by the value head: 49.2% (*worse* than a single pass) | Done |
-| 9 | Pivot A: d4-a3 | Clone the shortest D4 win into one pass (`zero/d4_self_improve.py`) | **Collapsed**: single 55 → 37%, D4 86 → 74% | Failed; checkpoint lost |
+| 9 | Pivot A: d4-a3 | Clone the shortest D4 win into one pass  | **Collapsed**: single 55 → 37%, D4 86 → 74% | Failed; checkpoint lost |
 | 10 | Pivot B: drc-23k-kd-1 | 23k separable model, PPO + distillation from the best model, on medium | `distant` 100% but valid 5–6%, hard 1% | Paused; checkpoint lost |
 | 11 | Compression tiers | Tied 127k / separable 23k / 13.6k param variants | Implemented; only the 23k was trained (#10) | Open |
 | 12 | Weight extrapolation | `W + 0.12·(W_med − W_unf)` | Greedy +2.7 points, pass@8 +3.1 points (CI +1.2 to +5.0), D4 89 → 92%. Held-out 820 boards: 55.4 → 58.2% | Done; `runs/weight-lab` |
@@ -57,7 +57,7 @@ the Path B and compression delegate threads), the Claude transcripts, DRC.md, WE
   Report the D4 union as an 8×-compute result next to their thinking-step numbers, not as a stock result.
 - **Eval noise.** 128-board evals move 0.78 points per board. Use the 820 reserved boards, or all 3,076 unused hard boards, for anything you plan to report.
 
-## Failure anatomy (`scripts/failure_anatomy.py`, results in `results/interp/anatomy-*.json`)
+## Failure anatomy (`interp/failure_anatomy.py`, results in `results/interp/anatomy-*.json`)
 
 Setup: `best-hard.pt` on 1000 boards from hard/002, greedy. For each failed episode, the exact solver finds the
 point of no return (PNR): the first state it proves unsolvable.
@@ -82,7 +82,7 @@ point of no return (PNR): the first state it proves unsolvable.
   - First-move confidence is 0.957 for won games vs 0.956 for failed ones.
   - This explains why value-based orientation routing failed.
 
-## SAE on per-cell state (`scripts/sae_collect.py`, `sae_train.py`, `sae_analyze.py`, `sae_steer.py`)
+## SAE on per-cell state (`interp/sae_collect.py`, `sae_train.py`, `sae_analyze.py`, `sae_steer.py`)
 
 - **Data.** Activations from `best-hard.pt` playing greedily.
   - One 192-dim vector per (move, floor cell): h and c of all 3 layers.

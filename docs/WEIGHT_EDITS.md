@@ -1,7 +1,7 @@
 # Direct weight edits for the Sokoban DRC
 
 Run from the Sokoban directory with the simulator built (`make`). The saved
-experiment is `weights/drc/edits/extrap.pt`. It works with `zero.drc.load_drc`
+experiment is `weights/drc/edits/extrap.pt`. It works with `drc.model.load_drc`
 and the standard evaluation scripts. It contains model weights, the source
 configuration, iteration, and edit provenance. Use the original training
 checkpoint if you need to resume PPO.
@@ -11,23 +11,23 @@ checkpoint if you need to resume PPO.
 ```bash
 base=weights/drc/medium/model.pt
 lab=runs/weight-lab
-py=../.venv/bin/python
+py=python
 
 # Recreate the edit under a new name. Existing files are never replaced.
-"$py" scripts/edit_drc.py edit "$base" "$lab/my-edit.pt" \
+"$py" interp/edit_drc.py edit "$base" "$lab/my-edit.pt" \
     --donor weights/drc/unfiltered/model.pt --mix=-0.12
 
 # One greedy attempt per board
-"$py" scripts/edit_drc.py eval "$base" "$lab/my-edit.pt" --device mps \
+"$py" interp/edit_drc.py eval "$base" "$lab/my-edit.pt" --device mps \
     --levels data/boxoban-levels/hard/002.txt --n 1000
 
 # Eight independent action samples per board, with paired randomness across models
-"$py" scripts/edit_drc.py eval "$base" "$lab/my-edit.pt" --device mps \
+"$py" interp/edit_drc.py eval "$base" "$lab/my-edit.pt" --device mps \
     --levels data/boxoban-levels/hard/001.txt --n 512 --seed 41 \
     --temperature 1 --attempts 8 --jsonl "$lab/my-results.jsonl"
 
 # Eight greedy orientations encoded directly in weights, one attempt each
-"$py" scripts/edit_drc.py eval "$base" "$lab/my-edit.pt" --device mps \
+"$py" interp/edit_drc.py eval "$base" "$lab/my-edit.pt" --device mps \
     --levels data/boxoban-levels/hard/001.txt --n 512 --d4
 ```
 
@@ -71,9 +71,6 @@ counts distinct initial pushes per board, averaged across boards. In each
 per-board row of `pushes`, -1 means no push and other entries encode
 `4 * box_cell_before_push + direction` in original coordinates. Use
 `--jsonl` to append board-level outcomes, lengths and pushes.
-
-Run `python -m tests.check_edit_drc` to check weight arithmetic,
-symmetry across recurrent moves, sampling equivalence and safe export.
 
 ## Local MPS experiment
 
@@ -134,7 +131,7 @@ for file 002. The development sweeps are in `development/`.
 
 ## Layer-specific extrapolation
 
-`scripts/layer_drc.py` applies the same training direction with an independent
+`interp/layer_drc.py` applies the same training direction with an independent
 coefficient for each group. A **positive** coefficient moves farther along
 training, so `{"all": 0.12}` equals the older editor's `--mix=-0.12`.
 Unspecified coefficients default to zero. Each recipe starts from the same
@@ -152,14 +149,13 @@ Run from the Sokoban directory. The checkpoint keeps its original 8:4
 schedule. The evaluation flag `--ticks 16 3` changes that for one run.
 
 ```bash
-py=../.venv/bin/python
+py=python
 lab=runs/weight-lab/layers
 hard=data/boxoban-levels/hard
-"$py" scripts/layer_drc.py --recipe '{"all":0.12,"encoder":0}' --output "$lab/my-layer-edit.pt"
-"$py" scripts/layer_drc.py --recipe '{"cell0":0.12,"cell1.forget":0.2,"head":0.32}' --device mps
-"$py" scripts/layer_drc.py --device mps --sweep "$lab/comparison.json" \
+"$py" interp/layer_drc.py --recipe '{"all":0.12,"encoder":0}' --output "$lab/my-layer-edit.pt"
+"$py" interp/layer_drc.py --recipe '{"cell0":0.12,"cell1.forget":0.2,"head":0.32}' --device mps
+"$py" interp/layer_drc.py --device mps --sweep "$lab/comparison.json" \
     --levels "$hard/001.txt" "$hard/003.txt" --offset 512 --n 820 --ticks 8 4
-"$py" -m tests.check_layer_drc
 ```
 
 A sweep file maps labels to recipes, for example
@@ -233,9 +229,9 @@ on MPS and the inspector replays individual ticks on CPU, checking the
 first disagreement, its probabilities, episode lengths and outcomes.
 
 ```bash
-"$py" scripts/trace_drc.py weights/drc/medium/model.pt "$lab/keep-encoder.pt" \
+"$py" interp/trace_drc.py weights/drc/medium/model.pt "$lab/keep-encoder.pt" \
     --device mps --levels "$hard/001.txt" "$hard/003.txt" --offset 512 --n 820 \
     --forks --output "$lab/my-forks.json"
-"$py" scripts/inspect_moves.py "$lab/my-forks.json" --boards 530 691 579 616 614 \
+"$py" interp/inspect_moves.py "$lab/my-forks.json" --boards 530 691 579 616 614 \
     --output "$lab/my-decisions.html"
 ```

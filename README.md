@@ -4,24 +4,23 @@ Small recurrent nets that learn Sokoban from scratch with PPO (no solver labels,
 
 ```
 make            # build the C++ sim + solver
-make test       # sim, viewer engine, solver, deadlock checks
+make data       # download Boxoban, generate datasets (scripts/get_data.sh)
 make serve      # viewer at http://127.0.0.1:8000
 ```
 
-Levels: `git clone --depth 1 https://github.com/deepmind/boxoban-levels data/boxoban-levels`
-
 ## Layout
 
-- `sim/` C++ simulator and optimal solver, `soko/` Python reference and bindings
-- `viewer/` browser viewer: play levels, watch agents
-- `zero/` DRC (ConvLSTM) training, plus the older blind agents
-- `loop/` looped-transformer agent (CUDA megakernel), `d4drc/` D4-equivariant DRC
-- `scripts/` eval, weight edits, interp, `tests/` checks
-- `docs/` writeups, `results/` interp summaries
+- `sim/` C++ simulator + optimal solver, `soko/` Python rules, generator, bindings
+- `viewer/` browser viewer: play levels, watch agents (`serve.py`)
+- `drc/` ConvLSTM agent (best model): `python -m drc.train`, `python -m drc.eval`
+- `loop/` looped transformer with CUDA megakernels, `d4drc/` D4-equivariant DRC
+- `blind/` older agents that see the board once and play from memory
+- `interp/` weight edits, tracing, failure anatomy, SAEs
+- `scripts/` dataset generation, `docs/` writeups, `results/` interp summaries
 
 ## Weights
 
-`weights/<arch>/<run>/model.pt` (slim: weights + args), with `metrics.jsonl.gz` training curves.
+`weights/<arch>/<run>/model.pt` (weights + args), with `metrics.jsonl.gz` training curves.
 
 | | params | hard |
 |---|---:|---:|
@@ -32,7 +31,7 @@ Levels: `git clone --depth 1 https://github.com/deepmind/boxoban-levels data/box
 | `d4drc/two-stage` | 98k | 65% |
 | `blind/*` | 180–270k | — |
 
-Hard = greedy single pass on Boxoban hard (never trained on). Load with `zero.drc.load_drc`, `loop.model.load_loop`, `d4drc.model.load_d4drc`.
+Hard = greedy single pass on Boxoban hard (never trained on). Load with `drc.model.load_drc`, `loop.model.load_loop`, `d4drc.model.load_d4drc`.
 
 ## Docs
 

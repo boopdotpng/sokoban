@@ -1,6 +1,6 @@
 """Recurrent PPO trainer for D4-equivariant DRC (D4DRC) on live Sokoban boards.
 
-Uses the exact same Boxoban splits, evaluation protocol, and viewer format as zero/train_drc.py.
+Uses the exact same Boxoban splits, evaluation protocol, and viewer format as drc/train.py.
 Because D4DRC is strictly D4-equivariant, D4 data augmentation is mathematically redundant
 (off by default; enable with --augment as a sanity check).
 
@@ -23,8 +23,8 @@ from torch.nn import functional as F
 
 from d4drc.model import D4DRC, architecture, select
 from soko.env import ROOT, SokobanEnv
-from zero.drc import CELLS, INVERSE, augment
-from zero.paired import paired_rooms
+from drc.model import CELLS, INVERSE, augment
+from blind.paired import paired_rooms
 
 DATA = Path(ROOT) / "data"
 BOXOBAN = DATA / "boxoban-levels"
