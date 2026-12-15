@@ -1,0 +1,59 @@
+Using device: mps
+
+=== 1. Causal Component Ablations on hard/002 (n=256, 16:8) ===
+  baseline              : win=0.391 | dead=0.359 | to=0.250
+  collapse_reg_to_mean  : win=0.379 | dead=0.359 | to=0.262
+  zero_reg_readout      : win=0.348 | dead=0.230 | to=0.422
+  no_s2r_r2s            : win=0.051 | dead=0.457 | to=0.492
+  zero_reg_every_tick   : win=0.051 | dead=0.289 | to=0.660
+  zero_head_0           : win=0.020 | dead=0.461 | to=0.520
+  zero_head_1           : win=0.125 | dead=0.184 | to=0.691
+  zero_head_2           : win=0.270 | dead=0.238 | to=0.492
+  zero_head_3           : win=0.090 | dead=0.477 | to=0.434
+  zero_dw               : win=0.000 | dead=0.012 | to=0.988
+  zero_attn             : win=0.000 | dead=0.223 | to=0.777
+  zero_ffn              : win=0.000 | dead=0.176 | to=0.824
+
+=== 2. Future-Plan Linear Probes on hard/002 (n=512 boards, matched 64d vs 192d) ===
+  Collected won floor-cell states: loop=229236 (194 games), drc=313944 (291 games)
+  Shared won games: 140
+  -- All won games --
+Traceback (most recent call last):
+  File "/Users/boop/.t3/userdata/providers/antigravity/ac0a3dfd6dddb20962cecff6ee5fe65e19d3923be20e52c5ab52ff877f7e4c32/antigravity-acp/brain/1e80b9db-784a-440c-8bbc-36b8f043dd86/scratch/phase4_mech_interp.py", line 271, in <module>
+    planning_probes(m_t8, drc, n=512)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/boop/code/ml/.venv/lib/python3.14/site-packages/torch/utils/_contextlib.py", line 158, in no_grad
+    return func(*args, **kwargs)
+  File "/Users/boop/.t3/userdata/providers/antigravity/ac0a3dfd6dddb20962cecff6ee5fe65e19d3923be20e52c5ab52ff877f7e4c32/antigravity-acp/brain/1e80b9db-784a-440c-8bbc-36b8f043dd86/scratch/phase4_mech_interp.py", line 244, in planning_probes
+    eval_probes("loop64 h (64d)", Xl, bn_l, gn_l, fpa_l, fpd_l, fv_l, gl)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/boop/.t3/userdata/providers/antigravity/ac0a3dfd6dddb20962cecff6ee5fe65e19d3923be20e52c5ab52ff877f7e4c32/antigravity-acp/brain/1e80b9db-784a-440c-8bbc-36b8f043dd86/scratch/phase4_mech_interp.py", line 237, in eval_probes
+    auc_box = fit_logreg_auc(X, bn, g)
+  File "/Users/boop/.t3/userdata/providers/antigravity/ac0a3dfd6dddb20962cecff6ee5fe65e19d3923be20e52c5ab52ff877f7e4c32/antigravity-acp/brain/1e80b9db-784a-440c-8bbc-36b8f043dd86/scratch/phase4_mech_interp.py", line 50, in fit_logreg_auc
+    (loss + 1e-3 * w.square().sum()).backward()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/boop/code/ml/.venv/lib/python3.14/site-packages/torch/_tensor.py", line 623, in backward
+    torch.autograd.backward(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        self, gradient, retain_graph, create_graph, inputs=inputs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/boop/code/ml/.venv/lib/python3.14/site-packages/torch/autograd/__init__.py", line 395, in backward
+    _engine_run_backward(
+    ~~~~~~~~~~~~~~~~~~~~^
+        tensors,
+        ^^^^^^^^
+    ...<5 lines>...
+        accumulate_grad=True,
+        ^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/boop/code/ml/.venv/lib/python3.14/site-packages/torch/autograd/graph.py", line 1113, in _engine_run_backward
+    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        t_outputs, *args, **kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )  # Calls into the C++ engine to run the backward pass
+    ^
+RuntimeError: element 0 of tensors does not require grad and does not have a grad_fn

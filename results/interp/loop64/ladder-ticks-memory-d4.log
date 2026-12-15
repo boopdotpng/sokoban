@@ -1,0 +1,33 @@
+Using device: mps
+=== 1. Difficulty Ladder (n=256) ===
+  unfiltered/valid | DRC(8:4)=0.988(d=0.00,t=0.01) | loop-m1(8:4)=0.957(d=0.02,t=0.02) | loop-t8(16:8)=0.965(d=0.02,t=0.02)
+  medium/valid     | DRC(8:4)=0.832(d=0.05,t=0.12) | loop-m1(8:4)=0.621(d=0.20,t=0.18) | loop-t8(16:8)=0.652(d=0.14,t=0.21)
+  hard/002         | DRC(8:4)=0.562(d=0.16,t=0.27) | loop-m1(8:4)=0.328(d=0.45,t=0.23) | loop-t8(16:8)=0.391(d=0.36,t=0.25)
+
+=== 2. Tick Sweep: loop64-med-t8 & loop64-med-1 on hard/002 (n=256) ===
+  t8  4:2  | win=0.223 ( 57) | dead=0.641 | to=0.137 | win_len=83.5
+  t8  8:4  | win=0.293 ( 75) | dead=0.473 | to=0.234 | win_len=70.5
+  t8 16:4  | win=0.312 ( 80) | dead=0.473 | to=0.215 | win_len=68.1
+  t8 16:8  | win=0.391 (100) | dead=0.359 | to=0.250 | win_len=74.5
+  t8 32:4  | win=0.316 ( 81) | dead=0.438 | to=0.246 | win_len=72.1
+  t8 32:8  | win=0.387 ( 99) | dead=0.363 | to=0.250 | win_len=72.1
+  t8 32:16 | win=0.371 ( 95) | dead=0.281 | to=0.348 | win_len=69.9
+  m1  4:2  | win=0.262 ( 67) | dead=0.531 | to=0.207 | win_len=76.7
+  m1  8:4  | win=0.328 ( 84) | dead=0.445 | to=0.227 | win_len=72.9
+  m1 16:4  | win=0.328 ( 84) | dead=0.445 | to=0.227 | win_len=73.5
+  m1 16:8  | win=0.359 ( 92) | dead=0.227 | to=0.414 | win_len=71.0
+  m1 32:8  | win=0.336 ( 86) | dead=0.250 | to=0.414 | win_len=70.7
+
+=== 3. Persistent Memory Ablation (reset h every move) on hard/002 (n=256) ===
+  drc-med-1 8:4        | persist=0.562(d=0.16,t=0.27) | reset_every_move=0.000(d=0.00,t=1.00) | drop=+0.562
+  loop64-med-1 8:4     | persist=0.328(d=0.45,t=0.23) | reset_every_move=0.000(d=0.00,t=1.00) | drop=+0.328
+  loop64-med-t8 16:8   | persist=0.391(d=0.36,t=0.25) | reset_every_move=0.000(d=0.00,t=1.00) | drop=+0.391
+  loop64-med-t8 16:16  | persist=0.359(d=0.29,t=0.35) | reset_every_move=0.000(d=0.00,t=1.00) | drop=+0.359
+
+=== 4. D4-8x Diversity & Venn Overlap on hard/002 (n=256) ===
+  drc-med-1 (8:4)       : sym0=0.562 mean_sym=0.552 (range 0.527-0.566) | D4-union=0.879 | all8=0.156 none=0.121 | mean_wins_if_any=5.02/8
+  loop64-med-t8 (16:8)  : sym0=0.391 mean_sym=0.383 (range 0.340-0.438) | D4-union=0.754 | all8=0.102 none=0.246 | mean_wins_if_any=4.07/8
+  loop64-med-1 (8:4)    : sym0=0.328 mean_sym=0.317 (range 0.293-0.344) | D4-union=0.652 | all8=0.059 none=0.348 | mean_wins_if_any=3.89/8
+  Single-pass Venn (n=256): both=68, DRC-only=76, loop-only=32, neither=80
+  D4-union Venn    (n=256): both=183, DRC-only=42, loop-only=10, neither=21
+  Elapsed: 447.4s

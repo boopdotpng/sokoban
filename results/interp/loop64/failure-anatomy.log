@@ -1,0 +1,48 @@
+Solved 256/256 initial boards in 1.5s
+
+================ drc-med-1 (353k, 8:4) (n=256) ================
+  Won: 144 (0.562) | Irrev: 77 (0.301; env_dead=42, postPNR_to=35) | Solvable loops: 35 (0.137) | Unk: 0
+  Win efficiency (n=144): mean_ratio=1.258x, exact_opt=0.104, mean_excess=13.6
+  Win rate by optimal solution length:
+    opt  0- 45 (n= 74): win=0.689
+    opt 46- 55 (n= 58): win=0.638
+    opt 56- 70 (n= 74): win=0.500
+    opt 71-200 (n= 50): win=0.380
+  Fatal push: median_step=14.0 (p25=5, p75=29), median_push#=4.0, post_PNR_to_len_med=60.5
+  Confidence: fatal_push med=0.9949 (p10=0.606) | won_push med=0.99999 (p10=0.993)
+  Value drop across fatal push: -0.330 (mean -0.478) vs normal push +0.033
+  Revisit rate: solvable_loops=0.852, post_PNR_timeouts=0.480
+  Post-PNR detection (within failed games): value_AUC=0.806 | pooled_probe_AUC=0.793
+  t=0 value AUC (win vs fail): 0.572 | t=0 conf won=0.9605 vs fail=0.9560
+
+================ loop64-med-1 (77k, 8:4) (n=256) ================
+  Won: 84 (0.328) | Irrev: 150 (0.586; env_dead=114, postPNR_to=36) | Solvable loops: 22 (0.086) | Unk: 0
+  Win efficiency (n=84): mean_ratio=1.501x, exact_opt=0.119, mean_excess=24.4
+  Win rate by optimal solution length:
+    opt  0- 45 (n= 74): win=0.541
+    opt 46- 55 (n= 58): win=0.379
+    opt 56- 70 (n= 74): win=0.176
+    opt 71-200 (n= 50): win=0.180
+  Fatal push: median_step=16.0 (p25=5, p75=32), median_push#=4.0, post_PNR_to_len_med=43.0
+  Confidence: fatal_push med=0.9907 (p10=0.665) | won_push med=1.00000 (p10=0.983)
+  Value drop across fatal push: -0.395 (mean -0.491) vs normal push +0.028
+  Revisit rate: solvable_loops=0.758, post_PNR_timeouts=0.348
+  Post-PNR detection (within failed games): value_AUC=0.904 | pooled_probe_AUC=0.920 | spatial_only=0.916, reg_only=0.930
+  t=0 value AUC (win vs fail): 0.685 | t=0 conf won=0.9743 vs fail=0.9273
+
+================ loop64-med-t8 (77k, 16:8) (n=256) ================
+  Won: 100 (0.391) | Irrev: 138 (0.539; env_dead=92, postPNR_to=46) | Solvable loops: 18 (0.070) | Unk: 0
+  Win efficiency (n=100): mean_ratio=1.418x, exact_opt=0.100, mean_excess=22.4
+  Win rate by optimal solution length:
+    opt  0- 45 (n= 74): win=0.500
+    opt 46- 55 (n= 58): win=0.431
+    opt 56- 70 (n= 74): win=0.365
+    opt 71-200 (n= 50): win=0.220
+  Fatal push: median_step=12.5 (p25=5, p75=32), median_push#=4.0, post_PNR_to_len_med=49.0
+  Confidence: fatal_push med=0.9956 (p10=0.602) | won_push med=1.00000 (p10=0.989)
+  Value drop across fatal push: -0.290 (mean -0.500) vs normal push +0.023
+  Revisit rate: solvable_loops=0.750, post_PNR_timeouts=0.404
+  Post-PNR detection (within failed games): value_AUC=0.895 | pooled_probe_AUC=0.888 | spatial_only=0.888, reg_only=0.907
+  t=0 value AUC (win vs fail): 0.596 | t=0 conf won=0.9283 vs fail=0.9529
+
+Total elapsed: 156.9s

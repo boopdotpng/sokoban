@@ -1,0 +1,76 @@
+
+================ loop64-med-t8 (77k, trained 16:8) INTERNALS ================
+  Tick dynamics (move 0, k=1..32):
+   k | ent   conf  flip | dh_sp  dh_rg | ||h_sp|| ||h_rg|| | ||dw|| ||attn|| ||ffn|| | g_sp_mean g_rg_mean
+   1 | 0.310 0.885 nan |  6.268  5.481 |    6.268    5.599 |  2.865    2.458  22.561 |     0.877     0.809
+   2 | 0.182 0.927 0.336 |  2.071  3.734 |    6.548    6.371 |  2.655    2.030  21.006 |     0.861     0.815
+   4 | 0.160 0.938 0.219 |  1.007  1.764 |    6.646    6.600 |  2.558    1.703  21.410 |     0.855     0.832
+   6 | 0.154 0.941 0.117 |  0.633  1.079 |    6.683    6.661 |  2.536    1.608  21.437 |     0.853     0.805
+   8 | 0.173 0.921 0.102 |  0.450  0.816 |    6.691    6.681 |  2.505    1.595  21.623 |     0.853     0.790
+  12 | 0.161 0.933 0.055 |  0.302  0.519 |    6.702    6.672 |  2.493    1.589  21.398 |     0.852     0.779
+  16 | 0.145 0.938 0.016 |  0.221  0.346 |    6.704    6.652 |  2.490    1.582  21.303 |     0.852     0.771
+  24 | 0.115 0.954 0.031 |  0.131  0.222 |    6.706    6.632 |  2.490    1.586  21.320 |     0.852     0.768
+  32 | 0.102 0.955 0.023 |  0.085  0.145 |    6.707    6.634 |  2.490    1.583  21.355 |     0.852     0.767
+
+  Gate g at tick 16:
+    spatial per-channel mean: min=0.024, p10=0.491, med=0.969, p90=1.000, max=1.000 | across-cell std=0.048
+    register per-channel mean: min=0.022, med=0.960, max=1.000
+
+  Spatial state geometry (floor cells, n=3901):
+    board: eff_rank=14.5/64 (90%=13, 99%=25) | norm=5.18
+    h16  : eff_rank=25.5/64 (90%=25, 99%=52) | norm=6.75
+    R^2(board -> h16) = 0.301 (how much of h16 is static local board echo)
+    R^2(h16 -> board) = 0.658 (how linearly recoverable board is from h16)
+
+  Register geometry at tick 16 (12 registers x 64 dims):
+    all slots eff_rank=13.0/64 (90%=13) | reg_mean eff_rank=10.5/64 (90%=11)
+    within-board pairwise cos between registers: mean=0.975, abs_mean=0.975, max=0.999
+    var_across_boards=0.0668 vs var_across_slots=0.0171 (board-signal ratio=0.796)
+
+  Attention head anatomy at tick 16:
+    H0: sp->sp=0.83 sp->rg=0.17 | rg->sp=0.89 rg->rg=0.11 | dist=5.69 | ent(sp=4.43,rg=4.35) | sp attends to box=0.07 goal=0.06 pl=0.01 wall=0.28
+    H1: sp->sp=0.91 sp->rg=0.09 | rg->sp=0.87 rg->rg=0.13 | dist=6.45 | ent(sp=4.48,rg=3.38) | sp attends to box=0.08 goal=0.14 pl=0.02 wall=0.30
+    H2: sp->sp=0.76 sp->rg=0.24 | rg->sp=0.82 rg->rg=0.18 | dist=5.79 | ent(sp=4.17,rg=3.81) | sp attends to box=0.11 goal=0.07 pl=0.02 wall=0.15
+    H3: sp->sp=0.92 sp->rg=0.08 | rg->sp=0.97 rg->rg=0.03 | dist=6.30 | ent(sp=4.38,rg=3.60) | sp attends to box=0.11 goal=0.05 pl=0.01 wall=0.29
+
+================ loop64-med-1 (77k, trained 8:4) INTERNALS ================
+  Tick dynamics (move 0, k=1..32):
+   k | ent   conf  flip | dh_sp  dh_rg | ||h_sp|| ||h_rg|| | ||dw|| ||attn|| ||ffn|| | g_sp_mean g_rg_mean
+   1 | 0.370 0.852 nan |  6.414  5.825 |    6.414    5.928 |  2.846    2.553  23.338 |     0.903     0.817
+   2 | 0.233 0.909 0.406 |  1.915  3.878 |    6.616    6.487 |  2.598    1.962  22.038 |     0.889     0.871
+   4 | 0.192 0.917 0.227 |  0.841  1.773 |    6.689    6.667 |  2.521    1.672  22.781 |     0.882     0.847
+   6 | 0.143 0.938 0.125 |  0.531  1.042 |    6.712    6.698 |  2.490    1.620  23.031 |     0.881     0.826
+   8 | 0.145 0.942 0.062 |  0.395  0.735 |    6.718    6.725 |  2.478    1.630  23.076 |     0.880     0.810
+  12 | 0.141 0.941 0.047 |  0.261  0.428 |    6.723    6.696 |  2.471    1.625  22.916 |     0.880     0.792
+  16 | 0.116 0.950 0.031 |  0.185  0.302 |    6.724    6.670 |  2.468    1.624  22.931 |     0.880     0.788
+  24 | 0.108 0.954 0.016 |  0.104  0.173 |    6.728    6.663 |  2.469    1.621  22.996 |     0.880     0.789
+  32 | 0.101 0.961 0.000 |  0.069  0.112 |    6.731    6.666 |  2.467    1.619  23.079 |     0.880     0.789
+
+  Gate g at tick 16:
+    spatial per-channel mean: min=0.044, p10=0.615, med=0.967, p90=1.000, max=1.000 | across-cell std=0.044
+    register per-channel mean: min=0.065, med=0.972, max=1.000
+
+  Spatial state geometry (floor cells, n=3901):
+    board: eff_rank=14.9/64 (90%=13, 99%=25) | norm=5.31
+    h16  : eff_rank=25.3/64 (90%=25, 99%=52) | norm=6.76
+    R^2(board -> h16) = 0.306 (how much of h16 is static local board echo)
+    R^2(h16 -> board) = 0.665 (how linearly recoverable board is from h16)
+
+  Register geometry at tick 16 (12 registers x 64 dims):
+    all slots eff_rank=11.9/64 (90%=13) | reg_mean eff_rank=10.3/64 (90%=11)
+    within-board pairwise cos between registers: mean=0.966, abs_mean=0.966, max=1.000
+    var_across_boards=0.0750 vs var_across_slots=0.0239 (board-signal ratio=0.758)
+
+  Attention head anatomy at tick 16:
+    H0: sp->sp=0.83 sp->rg=0.17 | rg->sp=0.87 rg->rg=0.13 | dist=5.69 | ent(sp=4.42,rg=4.35) | sp attends to box=0.07 goal=0.06 pl=0.02 wall=0.28
+    H1: sp->sp=0.91 sp->rg=0.09 | rg->sp=0.86 rg->rg=0.14 | dist=6.50 | ent(sp=4.50,rg=3.45) | sp attends to box=0.08 goal=0.12 pl=0.02 wall=0.31
+    H2: sp->sp=0.77 sp->rg=0.23 | rg->sp=0.81 rg->rg=0.19 | dist=5.79 | ent(sp=4.18,rg=3.85) | sp attends to box=0.11 goal=0.07 pl=0.02 wall=0.14
+    H3: sp->sp=0.92 sp->rg=0.08 | rg->sp=0.97 rg->rg=0.03 | dist=6.34 | ent(sp=4.39,rg=3.58) | sp attends to box=0.11 goal=0.06 pl=0.01 wall=0.28
+
+=== Causal Component Ablations on hard/002 (n=128, 16:8) ===
+  baseline              : win=0.383 | dead=0.359 | to=0.258
+  zero_reg_readout      : win=0.336 | dead=0.234 | to=0.430
+  no_s2r_r2s            : win=0.055 | dead=0.422 | to=0.523
+  zero_reg_every_tick   : win=0.039 | dead=0.234 | to=0.727
+  zero_head_0           : win=0.016 | dead=0.453 | to=0.531
+  zero_head_1           : win=0.117 | dead=0.172 | to=0.711

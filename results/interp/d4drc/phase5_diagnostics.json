@@ -1,0 +1,221 @@
+{
+ "iter": 9000,
+ "exact_d4_symmetric_boards_in_hard002": 0,
+ "loop_breakers": {
+  "8:4_none": {
+   "mode": "none",
+   "ticks": "8:4",
+   "n": 1000,
+   "win": 0.649,
+   "dead": 0.033,
+   "to": 0.318,
+   "win_moves": 62.37596302003082,
+   "revisit_frac": 0.49529427359490985,
+   "tabu_triggers": 0
+  },
+  "8:4_tabu_action_on_state": {
+   "mode": "tabu_action_on_state",
+   "ticks": "8:4",
+   "n": 1000,
+   "win": 0.666,
+   "dead": 0.308,
+   "to": 0.026,
+   "win_moves": 64.22972972972973,
+   "revisit_frac": 0.13278280246428104,
+   "tabu_triggers": 4657
+  },
+  "8:4_reset_on_revisit": {
+   "mode": "reset_on_revisit",
+   "ticks": "8:4",
+   "n": 1000,
+   "win": 0.571,
+   "dead": 0.013,
+   "to": 0.416,
+   "win_moves": 60.37127845884413,
+   "revisit_frac": 0.6039257159778333,
+   "tabu_triggers": 0
+  },
+  "32:2_none": {
+   "mode": "none",
+   "ticks": "32:2",
+   "n": 1000,
+   "win": 0.697,
+   "dead": 0.083,
+   "to": 0.22,
+   "win_moves": 65.60114777618364,
+   "revisit_frac": 0.36616688808755615,
+   "tabu_triggers": 0
+  },
+  "32:2_tabu_action_on_state": {
+   "mode": "tabu_action_on_state",
+   "ticks": "32:2",
+   "n": 1000,
+   "win": 0.694,
+   "dead": 0.289,
+   "to": 0.017,
+   "win_moves": 65.87752161383285,
+   "revisit_frac": 0.10354677116077451,
+   "tabu_triggers": 2861
+  },
+  "32:2_reset_on_revisit": {
+   "mode": "reset_on_revisit",
+   "ticks": "32:2",
+   "n": 1000,
+   "win": 0.612,
+   "dead": 0.027,
+   "to": 0.361,
+   "win_moves": 63.06699346405229,
+   "revisit_frac": 0.5341051202343945,
+   "tabu_triggers": 0
+  },
+  "64:2_none": {
+   "mode": "none",
+   "ticks": "64:2",
+   "n": 1000,
+   "win": 0.702,
+   "dead": 0.083,
+   "to": 0.215,
+   "win_moves": 65.44586894586895,
+   "revisit_frac": 0.3576753498477071,
+   "tabu_triggers": 0
+  },
+  "64:2_tabu_action_on_state": {
+   "mode": "tabu_action_on_state",
+   "ticks": "64:2",
+   "n": 1000,
+   "win": 0.692,
+   "dead": 0.286,
+   "to": 0.022,
+   "win_moves": 65.27312138728324,
+   "revisit_frac": 0.10755905063110807,
+   "tabu_triggers": 3036
+  },
+  "64:2_reset_on_revisit": {
+   "mode": "reset_on_revisit",
+   "ticks": "64:2",
+   "n": 1000,
+   "win": 0.624,
+   "dead": 0.025,
+   "to": 0.351,
+   "win_moves": 62.56570512820513,
+   "revisit_frac": 0.5236921962045382,
+   "tabu_triggers": 0
+  },
+  "16:8_none": {
+   "mode": "none",
+   "ticks": "16:8",
+   "n": 1000,
+   "win": 0.563,
+   "dead": 0.017,
+   "to": 0.42,
+   "win_moves": 58.62699822380107,
+   "revisit_frac": 0.623941199436438,
+   "tabu_triggers": 0
+  },
+  "16:8_tabu_action_on_state": {
+   "mode": "tabu_action_on_state",
+   "ticks": "16:8",
+   "n": 1000,
+   "win": 0.64,
+   "dead": 0.32,
+   "to": 0.04,
+   "win_moves": 62.61875,
+   "revisit_frac": 0.17386733787385253,
+   "tabu_triggers": 6254
+  },
+  "16:8_reset_on_revisit": {
+   "mode": "reset_on_revisit",
+   "ticks": "16:8",
+   "n": 1000,
+   "win": 0.556,
+   "dead": 0.008,
+   "to": 0.436,
+   "win_moves": 59.20503597122302,
+   "revisit_frac": 0.6374878456206836,
+   "tabu_triggers": 0
+  }
+ },
+ "forget_bias_nudge": {
+  "8:4": {
+   "-0.50": {
+    "win": 0.272,
+    "dead": 0.006,
+    "to": 0.722
+   },
+   "+0.00": {
+    "win": 0.658,
+    "dead": 0.026,
+    "to": 0.316
+   },
+   "+0.25": {
+    "win": 0.684,
+    "dead": 0.08,
+    "to": 0.236
+   },
+   "+0.50": {
+    "win": 0.636,
+    "dead": 0.116,
+    "to": 0.248
+   },
+   "+1.00": {
+    "win": 0.012,
+    "dead": 0.398,
+    "to": 0.59
+   }
+  },
+  "16:8": {
+   "-0.50": {
+    "win": 0.228,
+    "dead": 0.002,
+    "to": 0.77
+   },
+   "+0.00": {
+    "win": 0.562,
+    "dead": 0.024,
+    "to": 0.414
+   },
+   "+0.25": {
+    "win": 0.594,
+    "dead": 0.03,
+    "to": 0.376
+   },
+   "+0.50": {
+    "win": 0.568,
+    "dead": 0.076,
+    "to": 0.356
+   },
+   "+1.00": {
+    "win": 0.006,
+    "dead": 0.294,
+    "to": 0.7
+   }
+  },
+  "32:2": {
+   "-0.50": {
+    "win": 0.392,
+    "dead": 0.022,
+    "to": 0.586
+   },
+   "+0.00": {
+    "win": 0.706,
+    "dead": 0.082,
+    "to": 0.212
+   },
+   "+0.25": {
+    "win": 0.686,
+    "dead": 0.148,
+    "to": 0.166
+   },
+   "+0.50": {
+    "win": 0.626,
+    "dead": 0.172,
+    "to": 0.202
+   },
+   "+1.00": {
+    "win": 0.026,
+    "dead": 0.486,
+    "to": 0.488
+   }
+  }
+ }
+}

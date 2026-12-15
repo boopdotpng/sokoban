@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sokoban</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Saira+Stencil+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="wordmark">Sokoban</h1>
+    <nav class="modes" aria-label="Mode">
+      <button type="button" data-mode="play" aria-pressed="true">Play</button>
+      <button type="button" data-mode="watch" aria-pressed="false">Watch agents</button>
+    </nav>
+    <div class="live" id="live" data-state="off"><span class="dot"></span><span id="live-text">Not connected</span></div>
+  </header>
+
+  <main>
+    <!-- Play: you push the boxes -->
+    <section class="view" id="play-view">
+      <div class="stage">
+        <canvas id="play-canvas" aria-label="Game board"></canvas>
+        <div class="banner" id="solved-banner" hidden>
+          <p class="stamp">Solved</p>
+          <p id="solved-text"></p>
+          <button type="button" class="primary" id="next-level">Next level</button>
+        </div>
+      </div>
+      <aside class="panel">
+        <div class="block">
+          <label class="field-label" for="set-select">Level set</label>
+          <select id="set-select"></select>
+          <div class="level-nav">
+            <button type="button" id="prev-level" aria-label="Previous level">‹</button>
+            <div class="level-title"><span class="level-num" id="level-num">1</span><span id="level-name"></span></div>
+            <button type="button" id="next-level-btn" aria-label="Next level">›</button>
+          </div>
+          <div class="level-strip" id="level-strip"></div>
+        </div>
+        <div class="block stats">
+          <div><span class="big" id="stat-moves">0</span><span class="cap">moves</span></div>
+          <div><span class="big" id="stat-pushes">0</span><span class="cap">pushes</span></div>
+          <div><span class="big" id="stat-boxes">0/0</span><span class="cap">on goals</span></div>
+        </div>
+        <div class="block solver">
+          <p class="solver-best" id="solver-best"></p>
+          <p class="solver-here" id="solver-here" aria-live="polite"></p>
+          <div class="buttons">
+            <button type="button" id="undo">Undo</button>
+            <button type="button" id="restart">Restart</button>
+            <button type="button" id="hint" title="Make the next move of a shortest solution (H)">Hint</button>
+            <button type="button" id="show-solution">Show solution</button>
+          </div>
+        </div>
+        <dl class="block keys">
+          <dt>Arrows or WASD</dt><dd>Move and push</dd>
+          <dt>Z or Backspace</dt><dd>Undo</dd>
+          <dt>R</dt><dd>Restart</dd>
+          <dt>H</dt><dd>Hint</dd>
+          <dt>[ and ]</dt><dd>Previous and next level</dd>
+        </dl>
+        <div class="block buttons">
+          <button type="button" id="open-levels">Open level file</button>
+          <button type="button" id="paste-level">Paste a level</button>
+          <button type="button" id="save-run">Save my moves</button>
+        </div>
+        <input type="file" id="levels-file" accept=".txt,.xsb,.sok" hidden>
+      </aside>
+    </section>
+
+    <!-- Watch: replay and stream agent rollouts -->
+    <section class="view" id="watch-view" hidden>
+      <div class="watch-main">
+        <div class="stage" id="watch-stage">
+          <div class="empty" id="watch-empty">
+            <p class="empty-title">No rollouts loaded</p>
+            <p>Pick a run on the right, or open an episodes file. Trainers append episodes to <code>runs/&lt;run&gt;/episodes.jsonl</code>; they show up here live.</p>
+          </div>
+          <div class="group-grid" id="group-grid" hidden></div>
+          <div class="focus" id="focus" hidden>
+            <canvas id="focus-canvas" aria-label="Focused rollout"></canvas>
+          </div>
+        </div>
+        <div class="timeline">
+          <button type="button" id="play-pause" class="primary" aria-label="Play">Play</button>
+          <input type="range" id="scrub" min="0" max="0" step="1" value="0" aria-label="Step">
+          <span class="step-label" id="step-label">0 / 0</span>
+          <label class="speed"><span>Speed</span>
+            <select id="speed">
+              <option value="2">2 steps/s</option>
+              <option value="5" selected>5 steps/s</option>
+              <option value="10">10 steps/s</option>
+              <option value="25">25 steps/s</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <aside class="panel">
+        <div class="block">
+          <label class="field-label" for="run-select">Run</label>
+          <select id="run-select"></select>
+          <div class="buttons">
+            <button type="button" id="open-episodes">Open episodes file</button>
+          </div>
+          <label class="check"><input type="checkbox" id="follow" checked> Jump to each new group</label>
+          <input type="file" id="episodes-file" accept=".jsonl,.json" hidden>
+        </div>
+
+        <div class="block" id="detail" hidden>
+          <div class="detail-head">
+            <button type="button" id="back-to-group">Whole group</button>
+            <span id="detail-title"></span>
+          </div>
+          <div class="detail-stats" id="detail-stats"></div>
+          <p class="solver-here" id="detail-here"></p>
+          <div class="dpad" id="dpad" aria-label="Policy at this step">
+            <div class="pad" data-a="0"><span class="arrow">↑</span><span class="fill"></span><span class="pct"></span></div>
+            <div class="pad" data-a="2"><span class="arrow">←</span><span class="fill"></span><span class="pct"></span></div>
+            <div class="pad" data-a="3"><span class="arrow">→</span><span class="fill"></span><span class="pct"></span></div>
+            <div class="pad" data-a="1"><span class="arrow">↓</span><span class="fill"></span><span class="pct"></span></div>
+          </div>
+          <p class="hint" id="dpad-hint">Policy probabilities at this step. The outlined arrow is the move it took.</p>
+        </div>
+
+        <div class="block" id="overlay-block" hidden>
+          <label class="field-label" for="overlay-select">Overlay</label>
+          <select id="overlay-select"></select>
+          <label class="range"><span>Opacity</span><input type="range" id="overlay-alpha" min="0" max="1" step="0.05" value="0.75"></label>
+          <div class="legend" id="legend"></div>
+        </div>
+
+        <div class="block groups-block">
+          <div class="field-label">Groups <span class="count" id="group-count"></span></div>
+          <ol class="groups" id="groups" reversed></ol>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <dialog id="paste-dialog">
+    <form method="dialog">
+      <h2>Paste a level</h2>
+      <p class="hint"># wall, @ player, $ box, . goal, * box on goal, + player on goal, space floor. Separate several levels with blank lines.</p>
+      <textarea id="paste-text" rows="12" spellcheck="false" placeholder="#######&#10;#     #&#10;# @$ .#&#10;#     #&#10;#######"></textarea>
+      <p class="error" id="paste-error" hidden></p>
+      <div class="buttons">
+        <button type="submit" value="cancel">Cancel</button>
+        <button type="submit" value="ok" class="primary" id="paste-ok">Load level</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

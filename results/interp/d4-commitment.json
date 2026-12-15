@@ -1,0 +1,290 @@
+{
+ "checkpoint": "/Users/boop/code/ml/sokoban/runs/drc-med-1/best-hard.pt",
+ "iter": 4300,
+ "levels": "/Users/boop/code/ml/sokoban/data/boxoban-levels/hard/002.txt",
+ "n": 1000,
+ "ticks": [
+  8,
+  4
+ ],
+ "elapsed_sec": 133.0,
+ "d4_overview": {
+  "canonical_solve": 0.563,
+  "mean_sym_solve": 0.543125,
+  "per_sym_solve": [
+   0.563,
+   0.546,
+   0.518,
+   0.544,
+   0.533,
+   0.534,
+   0.542,
+   0.565
+  ],
+  "d4_union_solve": 0.887,
+  "all_8_win": 142,
+  "all_8_lose": 113,
+  "mixed_boards": 745,
+  "rescueable": 324
+ },
+ "divergence": {
+  "t_div_all": {
+   "n": 324,
+   "mean": 5.203703703703703,
+   "p10": 0.0,
+   "p25": 1.0,
+   "median": 4.0,
+   "p75": 7.0,
+   "p90": 11.0
+  },
+  "frac_div_at_t0": 0.16049382716049382,
+  "frac_div_le_2": 0.39197530864197533,
+  "frac_div_le_5": 0.6728395061728395,
+  "frac_div_le_10": 0.8765432098765432,
+  "t_div_irrev": {
+   "n": 205,
+   "mean": 4.765853658536585,
+   "p10": 0.0,
+   "p25": 1.0,
+   "median": 4.0,
+   "p75": 7.0,
+   "p90": 10.599999999999994
+  },
+  "t_div_loop": {
+   "n": 119,
+   "mean": 5.957983193277311,
+   "p10": 0.0,
+   "p25": 1.0,
+   "median": 4.0,
+   "p75": 7.5,
+   "p90": 16.200000000000003
+  },
+  "vs_fatal_pnr": {
+   "before": 173,
+   "at": 32,
+   "after": 0
+  },
+  "same_first_push_frac": 0.7561728395061729,
+  "push_div_index": {
+   "n": 324,
+   "mean": 2.5308641975308643,
+   "p10": 0.0,
+   "p25": 1.0,
+   "median": 2.0,
+   "p75": 4.0,
+   "p90": 6.0
+  },
+  "frac_div_push0": 0.24382716049382716,
+  "frac_div_push_le_1": 0.42592592592592593,
+  "frac_div_push_le_2": 0.595679012345679
+ },
+ "forcing_from_start": {
+  "1": {
+   "rescued": 8,
+   "frac_of_rescueable": 0.024691358024691357,
+   "total_solve": 0.571,
+   "deadlock_frac": 0.32407407407407407
+  },
+  "2": {
+   "rescued": 17,
+   "frac_of_rescueable": 0.05246913580246913,
+   "total_solve": 0.58,
+   "deadlock_frac": 0.31790123456790126
+  },
+  "4": {
+   "rescued": 41,
+   "frac_of_rescueable": 0.12654320987654322,
+   "total_solve": 0.604,
+   "deadlock_frac": 0.29012345679012347
+  },
+  "8": {
+   "rescued": 98,
+   "frac_of_rescueable": 0.30246913580246915,
+   "total_solve": 0.661,
+   "deadlock_frac": 0.22530864197530864
+  },
+  "12": {
+   "rescued": 150,
+   "frac_of_rescueable": 0.46296296296296297,
+   "total_solve": 0.713,
+   "deadlock_frac": 0.15123456790123457
+  },
+  "16": {
+   "rescued": 184,
+   "frac_of_rescueable": 0.5679012345679012,
+   "total_solve": 0.747,
+   "deadlock_frac": 0.13271604938271606
+  },
+  "24": {
+   "rescued": 234,
+   "frac_of_rescueable": 0.7222222222222222,
+   "total_solve": 0.797,
+   "deadlock_frac": 0.08641975308641975
+  },
+  "32": {
+   "rescued": 267,
+   "frac_of_rescueable": 0.8240740740740741,
+   "total_solve": 0.83,
+   "deadlock_frac": 0.05555555555555555
+  }
+ },
+ "forcing_at_fork": {
+  "t_div+1": {
+   "keep_mem": {
+    "rescued": 60,
+    "frac": 0.18518518518518517,
+    "total_solve": 0.623
+   },
+   "reset_mem": {
+    "rescued": 66,
+    "frac": 0.2037037037037037,
+    "total_solve": 0.629
+   }
+  },
+  "t_div+2": {
+   "keep_mem": {
+    "rescued": 87,
+    "frac": 0.26851851851851855,
+    "total_solve": 0.65
+   },
+   "reset_mem": {
+    "rescued": 88,
+    "frac": 0.2716049382716049,
+    "total_solve": 0.651
+   }
+  },
+  "t_div+4": {
+   "keep_mem": {
+    "rescued": 116,
+    "frac": 0.35802469135802467,
+    "total_solve": 0.679
+   },
+   "reset_mem": {
+    "rescued": 117,
+    "frac": 0.3611111111111111,
+    "total_solve": 0.68
+   }
+  },
+  "t_div+8": {
+   "keep_mem": {
+    "rescued": 169,
+    "frac": 0.5216049382716049,
+    "total_solve": 0.732
+   },
+   "reset_mem": {
+    "rescued": 165,
+    "frac": 0.5092592592592593,
+    "total_solve": 0.728
+   }
+  }
+ },
+ "forcing_by_push": {
+  "push_1": {
+   "rescued": 41,
+   "frac": 0.12654320987654322,
+   "mean_forced_steps": 3.904320987654321,
+   "total_solve": 0.604
+  },
+  "push_2": {
+   "rescued": 84,
+   "frac": 0.25925925925925924,
+   "mean_forced_steps": 7.339506172839506,
+   "total_solve": 0.647
+  },
+  "push_3": {
+   "rescued": 122,
+   "frac": 0.3765432098765432,
+   "mean_forced_steps": 11.466049382716049,
+   "total_solve": 0.685
+  },
+  "push_4": {
+   "rescued": 162,
+   "frac": 0.5,
+   "mean_forced_steps": 15.561728395061728,
+   "total_solve": 0.725
+  }
+ },
+ "t0_selectors": {
+  "canonical_sym0": {
+   "top1_solve": 0.563
+  },
+  "mean_random_sym": {
+   "top1_solve": 0.543125
+  },
+  "oracle_d4_8x": {
+   "top1_solve": 0.887
+  },
+  "heur_max_value": {
+   "overall_auc": 0.5814436141357819,
+   "within_mixed_auc": 0.5105265260466603,
+   "top1_solve": 0.554,
+   "top2_solve": 0.694
+  },
+  "heur_min_entropy": {
+   "overall_auc": 0.4878500218028175,
+   "within_mixed_auc": 0.4921308724832215,
+   "top1_solve": 0.531,
+   "top2_solve": 0.703
+  },
+  "heur_max_entropy": {
+   "overall_auc": 0.5121499781971824,
+   "within_mixed_auc": 0.5078691275167785,
+   "top1_solve": 0.538,
+   "top2_solve": 0.709
+  },
+  "heur_min_f6_mean": {
+   "overall_auc": 0.5251628442208366,
+   "within_mixed_auc": 0.49479745925215723,
+   "top1_solve": 0.555,
+   "top2_solve": 0.702
+  },
+  "heur_min_f6_max": {
+   "overall_auc": 0.5246756575084338,
+   "within_mixed_auc": 0.4950035953978907,
+   "top1_solve": 0.553,
+   "top2_solve": 0.701
+  },
+  "probe_scalars_lin": {
+   "overall_auc": 0.5821297810745247,
+   "within_mixed_auc": 0.5164293704058806,
+   "top1_solve": 0.561,
+   "top2_solve": 0.707
+  },
+  "probe_l2_lin": {
+   "overall_auc": 0.6345643765574847,
+   "within_mixed_auc": 0.5287823585810163,
+   "top1_solve": 0.558,
+   "top2_solve": 0.717
+  },
+  "probe_all_lin": {
+   "overall_auc": 0.6249083888111404,
+   "within_mixed_auc": 0.5191442953020134,
+   "top1_solve": 0.573,
+   "top2_solve": 0.711
+  },
+  "probe_all_mlp": {
+   "overall_auc": 0.578990805035585,
+   "within_mixed_auc": 0.48564797059763504,
+   "top1_solve": 0.537,
+   "top2_solve": 0.692
+  },
+  "ranker_l2_lin": {
+   "overall_auc": 0.5042990118679741,
+   "within_mixed_auc": 0.5266466922339406,
+   "top1_solve": 0.551,
+   "top2_solve": 0.722
+  },
+  "ranker_all_lin": {
+   "overall_auc": 0.5070091099570397,
+   "within_mixed_auc": 0.5192042186001918,
+   "top1_solve": 0.557,
+   "top2_solve": 0.722
+  },
+  "ranker_all_mlp": {
+   "overall_auc": 0.5053413911929211,
+   "within_mixed_auc": 0.49919463087248317,
+   "top1_solve": 0.541,
+   "top2_solve": 0.703
+  }
+ }
+}

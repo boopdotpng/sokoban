@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sokoban · Inside a decision</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#1d302e;background:#f4f5f1;--green:#126859;--muted:#576662;--edge:#d6ded8}
+body{margin:0 auto;max-width:1230px;padding:26px 28px 42px}h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:-1px}h2{font-size:18px;letter-spacing:-.4px}header,.row,nav,.title{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.title{justify-content:space-between}
+small,.sub{font-size:13px;color:var(--muted)}.tag,label,th{font-weight:600;font-size:12px}button,select{background:white;border:1px solid #c6d0c9;border-radius:7px;padding:8px 11px;font:inherit;color:inherit;cursor:pointer}
+button:hover,select:hover{background:#f0f7f5;border-color:var(--green)}.primary{color:white;background:var(--green);border-color:var(--green)}.primary:hover{background:#164e45}
+nav{margin:20px 0 14px;gap:7px}input{accent-color:var(--green);min-width:120px;flex:1;cursor:pointer}
+#number{font:600 14px ui-monospace,monospace;width:125px;text-align:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+article,section{background:#fff;border:1px solid var(--edge);border-radius:13px;padding:17px}
+section{margin-top:14px}.tag{padding:5px 9px;border-radius:6px;background:#f6eadc;color:#855124}.ok{background:#e2f4ed;color:#116453}
+.info{display:grid;grid-template-columns:1.07fr 1fr;align-items:center;gap:15px;margin:15px 0 10px}
+svg{width:100%;display:block;border-radius:8px;background:#dfebe4}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
+td,th{text-align:right;padding:5px 4px}td:first-child,th:first-child{text-align:left}th{color:var(--muted)}
+td{border-top:1px solid #e8ece8}tr.now{background:#e1f2eb}.peak{font-weight:700;color:var(--green)}
+tr[data-k]{cursor:pointer}tr[data-k]:hover{background:#e8efee}
+.action{font-size:21px;letter-spacing:-.6px;font-weight:650;line-height:1.3;margin-bottom:4px}
+.metric{font-size:13px;margin-top:8px;color:var(--muted)}
+.note{padding:10px 0 0;border-top:1px solid var(--edge);min-height:32px;font-size:13px}
+#result{margin:8px 0 13px}.data{font:13px ui-monospace,monospace}summary{cursor:pointer;font-weight:600}details{margin-top:18px}
+@media(max-width:1030px){.info{grid-template-columns:1fr}.info svg{max-width:340px;margin:auto}}
+@media(max-width:680px){body{padding:16px 10px}.grid{grid-template-columns:1fr}article{padding:13px}input{order:10;flex-basis:100%}#number{width:auto}nav button{padding:7px}h1{font-size:25px}}
+</style>
+<header><div><h1>Inside a Sokoban decision</h1><p class="sub" id="subtitle"></p></div>
+<div class="row"><label>Board <select id="board"></select></label><label>Overlay <select id="layer"><option value="-1">Off</option></select></label></div></header>
+<nav><button id="play">Play</button><button id="prev" aria-label="Previous move">←</button><span id="number"></span><button id="next" aria-label="Next move">→</button>
+<input type="range" id="move" min="1" aria-label="Move"><button class="primary" id="jump"></button><button id="again">Next revisit</button></nav>
+<div class="grid" id="pair"></div>
+<div class="sub" style="margin:10px 2px">Select a tick to inspect its provisional move. Only the final tick acts. Arrows show the player's choice. Circles mark goals, gold squares are boxes and green squares are boxes on goals.</div>
+<section><div class="title"><h2 id="fork"></h2><button id="back">Show this move</button></div><p id="result"></p>
+<div class="grid" id="interventions"></div></section>
+<details><summary>How to read the experiment</summary>
+<p style="margin-top:10px">The boards show the position before each move. After the first disagreement, each model follows its own path. The probabilities are the softmax of the four action logits. Greedy play picks the largest. Value is the critic's estimate of discounted return, which can exceed one.</p>
+<p>Each tick updates all recurrent layers once on the same observation. The optional violet overlay shows the hidden vector's L2 norm at each square, using a shared scale from zero to the square root of the layer width. It measures activity. It cannot establish which squares caused a decision.</p>
+<p>At the first disagreement, both agents have seen the same sequence of boards. The intervention table shows what each would pick if we replaced both incoming hidden and cell states with the other model's states, or zeroed them. The outcome tests change the original once, then let it continue with its own weights. These diagnostic interventions use information from both policies.</p>
+<p id="sources" class="data"></p></details>
+<script type="module">
+const report=/*REPORT*/null;
+const el=id=>document.getElementById(id), names=['Up','Down','Left','Right'], angles=[0,180,-90,90];
+const pct=x=>x<.0005?'·':(100*x).toFixed(1), argMax=p=>p.indexOf(Math.max(...p));
+let item,move,tick=-1,timer=null;
+const layers=report.examples[0].pair[0].frames[0].ticks[0].h.length;
+for(let i=0;i<layers;i++)el('layer').add(new Option('Layer '+(i+1),i));
+report.examples.forEach((x,i)=>el('board').add(new Option('Board '+x.name,i)));
+el('sources').textContent=[...report.models,...report.files].join(' • ');
+el('subtitle').textContent='Greedy play  /  '+report.ticks.join(' then ')+' ticks  /  200 moves maximum';
+function draw(board,a,h){
+ let svg='<svg viewBox="0 0 300 300" role="img" aria-label="Board before the move">';
+ board.forEach((b,i)=>{
+  const x=i%10*30,y=Math.floor(i/10)*30;
+  svg+='<g transform="translate('+x+' '+y+')"><rect x=".5" y=".5" width="29" height="29" rx="3" fill="'+(b&1?'#314745':'#f2f5ec')+'"/>';
+  if(b&2)svg+='<circle cx="15" cy="15" r="8" fill="none" stroke="#ce7e42" stroke-width="3"/>';
+  if(b&4)svg+='<rect x="3" y="3" width="24" height="24" rx="4" fill="'+(b&2?'#40937d':'#ecb552')+'"/><path d="M9 9L21 21M21 9L9 21" stroke="#fff6dc" stroke-width="2.4"/>';
+  if(h)svg+='<rect width="30" height="30" fill="#9747ff" opacity="'+Math.min(.88,h[i]/Math.sqrt(report.width))+'"><title>Hidden norm '+h[i]+'</title></rect>';
+  if(b&8)svg+='<circle cx="15" cy="15" r="13" fill="#135bc0" stroke="white" stroke-width="1.6"/>'+(a===null?'':'<path d="M15 23V8M8 15L15 8L22 15" fill="none" stroke="white" stroke-width="2.8" transform="rotate('+angles[a]+' 15 15)"/>');
+  svg+='</g>';
+ });
+ return svg+'</svg>';
+}
+function cells(p){return p.map((q,j)=>'<td class="'+(j===argMax(p)?'peak':'')+'">'+pct(q)+'</td>').join('')}
+function table(title,rows){return '<table><thead><tr><th>'+title+'</th><th>↑ %</th><th>↓ %</th><th>← %</th><th>→ %</th></tr></thead><tbody>'+rows+'</tbody></table>'}
+function panel(run,i){
+ const f=run.frames[move-1], title=i?'Layer edit':'Original';
+ let html='<article><div class="title"><h2>'+title+'</h2><span class="tag '+(run.end==='Solved'?'ok':'')+'">'+run.end+' · '+run.frames.length+' moves</span></div>';
+ if(!f)return html+'<div class="info">'+draw(run.final,null,null)+'<p>Episode ended.</p></div></article>';
+ const k=tick<0?f.ticks.length-1:Math.min(tick,f.ticks.length-1),t=f.ticks[k],a=argMax(t.p),actual=k===f.ticks.length-1;
+ const rows=f.ticks.map((z,j)=>'<tr data-k="'+j+'" class="'+(j===k?'now':'')+'"><td>'+(j+1)+'</td>'+cells(z.p)+'</tr>').join('');
+ return html+'<div class="info">'+draw(f.board,a,t.h[+el('layer').value])+'<div><div class="action">'+names[a]+' · '+pct(t.p[a])+'%</div><p class="sub">'+(actual?(f.push?'Box push':'Final choice'):'Provisional choice')+'</p>'+table('Tick',rows)+'<div class="metric">Value '+t.v.toFixed(2)+' · Tick '+(k+1)+' of '+f.ticks.length+'</div></div></div><div class="note">'+(f.revisit?'Same board as move '+f.revisit:'First visit')+' · Played '+names[f.a].toLowerCase()+(f.push?' with a push':'')+'</div></article>';
+}
+function render(){
+ el('number').textContent='Move '+move+' / '+el('move').max;
+ el('move').value=move;
+ el('pair').innerHTML=item.pair.map(panel).join('');
+ el('pair').querySelectorAll('[data-k]').forEach(row=>row.onclick=()=>{stop();tick=+row.dataset.k;render()});
+}
+function stop(){clearInterval(timer);timer=null;el('play').textContent='Play'}
+function go(n){move=Math.min(+el('move').max,Math.max(1,n));tick=-1;render()}
+function change(){
+ stop();item=report.examples[+el('board').value];el('move').max=Math.max(...item.pair.map(x=>x.frames.length));
+ el('jump').textContent=item.first?'First difference · '+item.first:'Start';
+ el('fork').textContent=item.first?'Memory tests at move '+item.first:'Identical actions';
+ const outcome=x=>x?'solved':'failed',fin=item.patch.finish;
+ el('result').textContent=fin?'The original '+outcome(fin.control)+' without intervention. It '+outcome(fin.swap)+' after a one-time memory swap and '+outcome(fin.action)+' after forcing just the edited move.':(item.first?'There is no prior memory on move one.':'No disagreement to test.');
+ el('interventions').innerHTML=!item.patch.original?'':item.pair.map((r,i)=>{
+  const p=item.patch[i?'edited':'original'],normal=r.frames[item.first-1].ticks.at(-1).p;
+  const probes=[['Unchanged',normal]];
+  for(const op of ['swap','clear']){
+   const title=op==='swap'?'Swap':'Clear';
+   probes.push([title+' all',p[op]]);
+   for(let j=0;j<layers;j++)probes.push([title+' L'+(j+1),p[op+j]]);
+  }
+  return table(i?'Layer edit':'Original',probes.map(([l,q])=>'<tr class="'+(argMax(q)!==argMax(normal)?'now':'')+'"><td>'+l+' · '+names[argMax(q)]+'</td>'+cells(q)+'</tr>').join(''));
+ }).join('');
+ go(item.first||1);
+}
+el('board').onchange=change;el('layer').onchange=render;el('move').oninput=e=>{stop();go(+e.target.value)};
+el('next').onclick=()=>{stop();go(move+1)};el('prev').onclick=()=>{stop();go(move-1)};
+el('jump').onclick=el('back').onclick=()=>{stop();go(item.first||1)};
+el('again').onclick=()=>{stop();for(let n=move+1;n<=+el('move').max;n++)if(item.pair.some(r=>r.frames[n-1]?.revisit)){go(n);return}el('again').textContent='No later revisit';setTimeout(()=>el('again').textContent='Next revisit',1200)};
+el('play').onclick=()=>{if(timer)return stop();if(move===+el('move').max)go(1);el('play').textContent='Pause';timer=setInterval(()=>{if(move===+el('move').max)stop();else go(move+1)},280)};
+document.onkeydown=e=>{if(['INPUT','SELECT'].includes(e.target.tagName))return;if(e.key==='ArrowRight')el('next').click();if(e.key==='ArrowLeft')el('prev').click()};
+change();
+</script>
+</html>

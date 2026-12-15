@@ -1,0 +1,38 @@
+Using device: mps
+Collected won floor-cell states: loop=153513 (194 games), drc=210837 (291 games)
+Shared won games: 140
+
+-- All won games --
+  loop64 h (64d)           | curr_box=1.000 | fut_visit10=0.880 | fut_push_any(no_box)=0.973 | fut_push_dir(no_box)=0.978 ([0.987, 0.987, 0.969, 0.97])
+  DRC L0 h0,c0 (64d)       | curr_box=0.997 | fut_visit10=0.864 | fut_push_any(no_box)=0.979 | fut_push_dir(no_box)=0.987 ([0.981, 0.978, 0.998, 0.993])
+  DRC L1 h1,c1 (64d)       | curr_box=0.998 | fut_visit10=0.839 | fut_push_any(no_box)=0.971 | fut_push_dir(no_box)=0.988 ([0.98, 0.99, 0.994, 0.99])
+  DRC L2 h2,c2 (64d)       | curr_box=0.994 | fut_visit10=0.882 | fut_push_any(no_box)=0.958 | fut_push_dir(no_box)=0.975 ([0.983, 0.989, 0.955, 0.973])
+  DRC ALL (192d)           | curr_box=1.000 | fut_visit10=0.903 | fut_push_any(no_box)=0.991 | fut_push_dir(no_box)=0.995 ([0.994, 0.995, 0.997, 0.995])
+
+-- Shared won games only (exact same 140 boards) --
+  loop64 h (64d)           | curr_box=1.000 | fut_visit10=0.890 | fut_push_any(no_box)=0.990 | fut_push_dir(no_box)=0.992 ([0.988, 0.994, 0.992, 0.995])
+  DRC L0 h0,c0 (64d)       | curr_box=0.998 | fut_visit10=0.861 | fut_push_any(no_box)=0.973 | fut_push_dir(no_box)=0.986 ([0.977, 0.974, 0.998, 0.997])
+  DRC L1 h1,c1 (64d)       | curr_box=0.998 | fut_visit10=0.844 | fut_push_any(no_box)=0.971 | fut_push_dir(no_box)=0.991 ([0.982, 0.993, 0.994, 0.994])
+  DRC L2 h2,c2 (64d)       | curr_box=0.995 | fut_visit10=0.880 | fut_push_any(no_box)=0.956 | fut_push_dir(no_box)=0.975 ([0.981, 0.988, 0.954, 0.979])
+  DRC ALL (192d)           | curr_box=1.000 | fut_visit10=0.903 | fut_push_any(no_box)=0.990 | fut_push_dir(no_box)=0.996 ([0.994, 0.996, 0.998, 0.997])
+
+-- Plan formation over initial ticks at move t=0 (no-box floor cells, won games) --
+  loop64 tick  1 (64d): fut_push_any(no_box)=0.860 | fut_push_dir(no_box)=0.921
+  loop64 tick  2 (64d): fut_push_any(no_box)=0.891 | fut_push_dir(no_box)=0.931
+  loop64 tick  4 (64d): fut_push_any(no_box)=0.918 | fut_push_dir(no_box)=0.949
+  loop64 tick  8 (64d): fut_push_any(no_box)=0.947 | fut_push_dir(no_box)=0.964
+  loop64 tick 12 (64d): fut_push_any(no_box)=0.949 | fut_push_dir(no_box)=0.970
+  loop64 tick 16 (64d): fut_push_any(no_box)=0.958 | fut_push_dir(no_box)=0.971
+  DRC    tick  1: L2(64d) any=0.878 dir=0.930 | ALL(192d) any=0.907 dir=0.940
+  DRC    tick  2: L2(64d) any=0.881 dir=0.935 | ALL(192d) any=0.923 dir=0.952
+  DRC    tick  4: L2(64d) any=0.908 dir=0.945 | ALL(192d) any=0.949 dir=0.971
+  DRC    tick  8: L2(64d) any=0.929 dir=0.948 | ALL(192d) any=0.970 dir=0.982
+
+-- Floor-cell activation effective rank across won games --
+  loop64 h (64d)  : eff_rank= 19.5/64  (90%= 23, 99%= 51)
+  DRC L0 (64d)    : eff_rank= 17.1/64  (90%= 19, 99%= 37)
+  DRC L1 (64d)    : eff_rank= 10.9/64  (90%= 17, 99%= 34)
+  DRC L2 (64d)    : eff_rank= 13.1/64  (90%= 17, 99%= 34)
+  DRC ALL (192d)  : eff_rank= 27.6/192 (90%= 38, 99%= 98)
+
+Elapsed: 95.4s
