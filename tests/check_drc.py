@@ -172,8 +172,6 @@ def smoke():
         assert {"hard", "greedy", "distant_tv", "distant"} <= rows[-1]["eval"].keys()
         episodes = [json.loads(x) for x in (path / "episodes.jsonl").read_text().splitlines()]
         assert len(episodes) == 8 and all(x["level"] and 0 < len(x["actions"]) <= 3 for x in episodes)
-        screen = run("./watch.sh", path.name, "local", "--once")
-        assert all(x in screen for x in ("DRC", "COMPLETE", "Distant", "moves/s"))
         result = run(*cmd, "--eval-only", "best", "--eval-ticks", "1,4")
         assert [json.loads(x)["ticks"] for x in result.splitlines()] == [1, 4]
         saved = torch.load(path / "model.pt", weights_only=True)
@@ -224,4 +222,4 @@ if __name__ == "__main__":
     static_update()
     advantages()
     smoke()
-    print("D4, replay, GAE, training, resume, tick sweep and watch OK")
+    print("D4, replay, GAE, training, resume, and tick sweep OK")

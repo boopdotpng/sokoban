@@ -10,10 +10,9 @@ python -m zero.pretrain --run physics-ppo-300 --attention --seed 42 \
 python -m zero.main --ppo --paired --run ponder-1 \
   --init runs/physics-ppo-300/model.pt --iters 20000 --eval-every 200 \
   --depth 8 --budget 4
-./watch.sh ponder-1 local
 ```
 
-Use `./watch.sh` for the remote run. Resume with the same training command plus `--resume` when the metrics end at the checkpoint evaluation. For a comparison, use a new run with `--fixed --depth 4`. The old GRPO options `--think` and `--cuda-graphs` do not control this planner. PPO uses CUDA graphs automatically on the 5090.
+Resume with the same training command plus `--resume` when the metrics end at the checkpoint evaluation. For a comparison, use a new run with `--fixed --depth 4`. The old GRPO options `--think` and `--cuda-graphs` do not control this planner. PPO uses CUDA graphs automatically on the 5090.
 
 ## What is learned
 

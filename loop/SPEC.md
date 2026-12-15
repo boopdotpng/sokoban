@@ -71,8 +71,6 @@ python -m loop.train --run loop-unfiltered --dataset two-stage --device cuda --b
   --megakernel --gpu-boards --cuda-bptt --epochs 1 --init-ticks 8 --ticks 4 \
   --envs 1360 --minibatches 4 --unroll 20 --iters 8000 --eval-every 100
 
-# From the local sokoban directory using the vast5090 SSH alias
-./watch.sh loop-unfiltered
 ```
 
 - **Rollout.** One CUDA launch plays all 20 moves for each board. Each CTA runs the encoder, tied block, readout, policy sampling and Sokoban transitions. Level loading and checkpoint restoration use the C++ simulator. The GPU uses the same D4 action mapping, static dead squares and frozen-square rule. Final and timeout value bootstraps, GAE and advantage normalization run separately.

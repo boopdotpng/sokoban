@@ -72,7 +72,6 @@ With NumPy, PyTorch, the built simulator and the datasets above:
 python -m tests.check_grid
 python -m zero.pretrain --run physics-1
 python -m scripts.check_memory runs/physics-1/model.pt  # longer test on valid/001
-./watch.sh physics-1 vast5090       # dashboard from a second machine with SSH access
 ```
 
 Use a fresh run name each time. Metrics and the latest evaluated weights go in
@@ -97,14 +96,8 @@ python -m scripts.check_memory weights/blind/rules-300/model.pt
 ```
 python -m tests.check_rl
 python -m zero.rl --run grpo-clean          # on the machine with physics-300 and generated levels
-./watch.sh grpo-clean                      # from this machine, using ssh vast5090
-./watch.sh grpo-clean local --once         # saved pilot, no network
 ```
 
-The tracker refreshes every three seconds plus SSH latency and exits after
-the final evaluation. Ctrl-C stops the tracker only. Each trend has its own
-scale. The mean covers up to 20 recent updates. The GPU line is a live
-snapshot even if the training run has finished.
 
 Each update starts 32 random one-box puzzles with 8 attempts apiece. The
 policy samples directions from a new linear head on the pretrained features.
@@ -169,7 +162,6 @@ Watch: Space to play or pause, ← → to step, 1–9 to open a rollout, Esc to 
 ```
 python -m tests.check_curriculum
 python -m zero.main --run main-1 --iters 3000 --init weights/blind/grpo/model.pt
-./watch.sh main-1
 ```
 
 Starts with the clean one-box policy and a fresh optimizer. The deadlock
@@ -276,7 +268,6 @@ python -m scripts.make_goal_pairs
 python -m scripts.extra_pairs
 python -m tests.check_pairs
 python -m zero.main --run goals-1 --init runs/global-rl/model.pt --paired --iters 20000 --eval-every 200 --bf16
-./watch.sh goals-1
 ```
 
 Run both generators in order. The second replaces stage 2 with a larger

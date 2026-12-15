@@ -3,7 +3,6 @@ import numpy as np
 import torch
 from torch import nn
 
-from scripts.watch import render
 from zero.model import Grid
 from zero.rl import advantages, make_game, play, update, move_advantages
 
@@ -38,10 +37,7 @@ with torch.no_grad():
         state = agent.grid.step(state, action)
 stats = update(agent, torch.optim.AdamW(agent.parameters()), roll, 4, penalty=2)
 assert all(np.isfinite(list(stats.values())))
-data = '{"config":"grid","args":{"iters":4}}\n{"iter":4,"eval":{"acc":1}}\n{"iter":'
-screen, done = render("test", "local", data)
-assert done and "100.000%" in screen
-print("Passed group normalization, rollout masking, action replay, update and dashboard checks.")
+print("Passed group normalization, rollout masking, action replay, and update checks.")
 
 # Group-relative efficiency matters only for successful attempts.
 race = dict(wins=torch.tensor([1,1,0,0]), deadlocked=torch.zeros(4, dtype=torch.bool),

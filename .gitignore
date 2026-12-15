@@ -5,3 +5,5 @@ build/
 runs/
 data/
 levels/boxoban-*.txt
+watch.sh
+scripts/watch.py

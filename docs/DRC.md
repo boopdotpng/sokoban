@@ -10,8 +10,6 @@ python -m zero.train_drc --run drc-unfiltered --device cuda --bf16 --dataset box
   --envs 256 --unroll 20 --epochs 2 --minibatches 4 --iters 20000 --eval-every 100
 ```
 
-From the local checkout, `./watch.sh drc-unfiltered` reads the remote run over the
-`vast5090` SSH alias. On the training machine use `./watch.sh drc-unfiltered local --once`.
 Run `make serve` on the machine with the logs to replay greedy validation
 episodes at http://127.0.0.1:8000.
 
